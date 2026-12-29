@@ -251,6 +251,20 @@ window.CORE_A_CHAPTERS = [
           ['<strong>精準匹配</strong>', '<code>FALSE</code> 或 <code>0</code>', '不需要', '用產品編號查單價、用學號查姓名'],
           ['<strong>近似匹配</strong>', '<code>TRUE</code> 或 <code>1</code>（或省略）', '<strong>必須升序！</strong>', '分數轉換等級（0→F, 50→C, 80→A）、運費重量級距']
         ]
+      },
+      {
+        title: '⚖️ 跨單元必背對比：試算表（Excel）vs 數據庫（SQL）函數寫法與實例',
+        headers: ['功能', '試算表（Excel，必加 = 與雙引號）', '數據庫（SQL，用欄位名與單引號）', '最易混淆提醒'],
+        rows: [
+          ['<strong>計數（只算數字 vs 非空）</strong>', '<code>=COUNT(A1:A3)</code> → 只數數字<br><code>=COUNTA(A1:A3)</code> → 數全部非空', '<code>COUNT(*)</code> → 數全部列<br><code>COUNT(SCORE)</code> → 數非 NULL（無 COUNTA）', 'SQL <code>COUNT(欄)</code> ≈ Excel <code>COUNTA</code>；Excel <code>COUNT</code> 只認數字'],
+          ['<strong>計算字元長度</strong>', '<code>=LEN("S25001")</code> → <code>6</code>', '<code>CHAR_LENGTH(\'S25001\')</code> → <code>6</code>', 'Excel 寫 <code>LEN</code>；SQL 附表寫 <code>CHAR_LENGTH</code>'],
+          ['<strong>找子字串位置</strong>', '<code>=FIND("@", A1)</code> → <code>4</code>', '<code>AT(\'@\', EMAIL)</code> → <code>4</code>', 'Excel 寫 <code>FIND</code> / <code>SEARCH</code>；SQL 附表寫 <code>AT</code>'],
+          ['<strong>字元 ⇄ ASCII 碼</strong>', '<code>=CODE("A")</code> → <code>65</code><br><code>=CHAR(65)</code> → <code>"A"</code>', '<code>ASC(\'A\')</code> → <code>65</code><br><code>CHR(65)</code> → <code>\'A\'</code>', 'Excel 是 <code>CODE/CHAR</code>；SQL 是 <code>ASC/CHR</code>'],
+          ['<strong>截取中間字串</strong>', '<code>=MID(A1, 2, 2)</code> → <code>"25"</code>', '<code>SUBSTRING(SID, 2, 2)</code> 或 <code>MID(SID, 2, 2)</code>', '兩邊皆從<strong>第 1 位</strong>開始數（不是 0！）'],
+          ['<strong>四捨五入 / 取整</strong>', '<code>=ROUND(A1, 1)</code> / <code>=INT(85.9)</code> → <code>85</code>', '<code>ROUND(SCORE, 1)</code> / <code>INT(85.9)</code> → <code>85</code>', '同名同用法，<code>INT</code> 直接截去小數'],
+          ['<strong>轉大小寫 / 去頭尾空格</strong>', '<code>=UPPER(A1)</code> / <code>=TRIM(A1)</code>', '<code>UPPER(NAME)</code> / <code>TRIM(NAME)</code>', '同名同用法'],
+          ['<strong>提取年份 / 月份</strong>', '<code>=YEAR(A1)</code> / <code>=MONTH(A1)</code>', '<code>YEAR(LDATE)</code> / <code>MONTH(LDATE)</code>', '括號內：Excel 放<strong>儲存格</strong>，SQL 放<strong>欄位名</strong>']
+        ]
       }
     ],
     traps: [

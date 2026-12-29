@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HKDSE ICT 必修 A・B・C ＋ 選修 B 5** 完整溫習站</title>
+  <title>HKDSE ICT 必修 A・B・C ＋ 選修 A・B 5** 完整溫習站</title>
   <meta name="description" content="HKDSE ICT 新制（2025+）必修部分單元 C 互聯網及其應用完整互動溫習網站：14 課精講筆記、六大網絡部件實時模擬、翻卡背誦與實戰測驗。" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -929,7 +929,7 @@
     <aside id="sidebar" class="sidebar" aria-label="課程導覽">
       <div class="brand-header">
         <div class="brand-eyebrow">HKDSE ICT 新制 2025+</div>
-        <h2 class="brand-title">必修 A・B・C ＋ 選修 B</h2>
+        <h2 class="brand-title">必修 A・B・C ＋ 選修 A・B</h2>
         <div class="progress-wrap">
           <div class="progress-meta">
             <span>全單元溫習進度</span>
@@ -1893,7 +1893,7 @@
     let currentPart = 'ALL';
     function setPartFilter(part) {
       currentPart = part;
-      ['ALL', 'A', 'B', 'C', 'EB'].forEach(p => {
+      ['ALL', 'A', 'B', 'C', 'EB', 'EA'].forEach(p => {
         const b = document.getElementById('part-' + p);
         if (b) b.classList.toggle('active', p === part);
       });
@@ -2118,6 +2118,10 @@
           </header>
       `;
 
+      if(ch.part==='EA'){
+        const q=({EA1:1,EA2:19,EA3a:34,EA3b:44,EA3c:50,EA3d:54,EA4:14,EA5:55,EA6:25,EA7:42,EA8:47,EA9:26,EA10:56,EA11:31,EA12:16})[ch.id]||1;
+        html+=`<section class="card-panel" style="border-left:4px solid #08756a;margin:12px 0"><strong>SG2025 · 數據庫 58 題自測</strong><p>先試答，再看例子。可按題號搜尋及標記重練。</p><a style="color:#08756a;font-weight:bold" href="/guide.html#${q}" target="_blank" rel="noopener">從 Q${q} 開始 ↗</a>　<a href="/db-lab.html" target="_blank" rel="noopener">零基礎實驗室 ↗</a></section>`;
+      }
       // Interactive Labs embedded in specific key lessons
       if (ch.interactive === 'c13-lab') {
         html += buildC13LabHTML();
@@ -2137,7 +2141,7 @@
         html += buildC4LabHTML();
       } else if (ch.id === 'C4.3') {
         html += buildC43LabHTML();
-      } else if (ch.id === 'EA3') {
+      } else if (/^EA3[a-d]$/.test(ch.id)) {
         html += buildEA3LabHTML();
       } else if (ch.id === 'EA4' || ch.id === 'EA12') {
         html += buildEA4LabHTML();
@@ -2147,6 +2151,12 @@
         html += buildA31LabHTML();
       } else if (ch.interactive === 'a43-lab') {
         html += buildA43LabHTML();
+      }
+
+      if (ch.part === 'EA') {
+        const step = ({EA1:0, EA2:0, EA3a:4, EA3b:2, EA3c:1, EA3d:4, EA4:3, EA5:4, EA12:3})[ch.id] ?? 5;
+        html += `<section class="lab-panel"><a href="/db-lab.html#${step}" target="_blank" rel="noopener">校園報名處 · 全頁開啟互動練習 ↗</a>
+          <iframe title="數據庫零基礎實驗室" src="/db-lab.html#${step}" style="width:100%;height:660px;border:0"></iframe></section>`;
       }
 
       // Visual SVG Diagram (if available for this chapter)

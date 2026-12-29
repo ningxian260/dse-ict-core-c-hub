@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-HK"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>校園報名處｜數據庫實驗室</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:18px;max-width:940px;background:#f4f7f6;color:#163345;font:16px/1.65 system-ui}small,a,b,summary{color:#086c62}h1,h2,p{margin:8px 0 14px}h1{font-size:25px}h2{font-size:20px}nav,.grid{display:flex;gap:6px;flex-wrap:wrap}.grid>div{flex:1;min-width:150px}button,textarea{font:inherit;border:1px solid #b5cdc8;border-radius:9px;padding:7px 12px;color:inherit;background:white}button,summary{cursor:pointer;font-weight:600}button:hover,button.active{background:#086c62;color:white}article,details{background:white;padding:16px;border-radius:14px;margin:12px 0}table{border-collapse:collapse;width:100%;background:white;font-size:15px}td,th{text-align:left;padding:5px 9px;border-bottom:1px solid #dce6e5}th{background:#deefeb}tr.hl{background:#ffe6a8}pre,textarea{white-space:pre-wrap;overflow-wrap:anywhere;width:100%;font:15px/1.55 monospace;padding:12px}pre{background:#142e42;color:#edfffc;border-radius:9px}aside{padding:12px;background:#e6f4ef;border-left:4px solid #138676;margin:12px 0}.scroll{overflow:auto}summary{font-weight:bold}footer{font-size:14px}a{display:inline-block;margin-right:10px}button{margin:2px}textarea{min-height:95px}mark{background:#ffe6a8}
+</style>
+<a href="guide.html" target="_blank" rel="noopener">58 題自測 ↗</a><small>HKDSE ICT　/　選修 A　　01 — 06</small><h1>校園報名處 · 一張表的一行代表甚麼？</h1>
+<nav id="tabs"></nav><main id="lesson"></main>
+<footer><details><summary>考綱、答卷與溫習方法</summary>
+<p>卷二選兩項，合計佔全科 25%。先用自己的話說清楚一行的意思，再遮住範例默寫。翌日換數據重做，第七日限時完成短卷。建議先練連表、子查詢及建表，不以課時推算題分。</p>
+<p>2025 第五級示例一，PDF 第 21–25 頁。先看第 21 頁的關係兩端，再比較第 23、25 頁的連表條件。第 32 頁另一位考生用了聚合，想想「每個戶口的結餘」和「合計結餘」會輸出幾行。這些是考生作答，個別答案可能有誤。</p>
+<a target="_blank" href="https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/ict/2027hkdse-c-ict.pdf">2027 考評局</a>
+<a target="_blank" href="https://www.edb.gov.hk/attachment/en/curriculum-development/kla/technology-edu/resources/computer-edu/20220506%20EDB%20ICT%20-%20Elective%20A%20%283%29.pdf">教育局課程及教學經驗</a>
+<a target="_blank" href="https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/ict/2025-Sample-ict-Level5-C-J018.pdf#page=21">2025 第五級答卷</a>
+<a target="_blank" href="https://www.hkace.org.hk/學生活動及比賽/ict-mock-exam-資訊及通訊科技科模擬考試">HKACE 模擬考試安排</a>
+<a href="sql-license.txt">SQL.js 授權</a></details></footer>
+<script>
+const names=['讀表與鍵','連表逐行看','分組與空值','ER 與拆表','SQL 實作','限時短卷'],S=[[1,'阿晴'],[2,'家朗'],[3,'子欣']],C=[['A','攝影',80],['B','陶藝',120]],R=[[1,'A',90],[1,'B',null],[2,'A',70]]
+const esc=v=>String(v??'NULL').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function table(cols,rows,test=()=>false){return '<div class=scroll><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr class="'+(test(r)?'hl':'')+'">'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+function base(id){let match=r=>r[0]===id;return '<div class=grid><div><b>S 學生</b>'+table(['sid','name'],S,match)+'</div><div><b>R 報名</b>'+table(['sid','cid','score'],R,match)+'</div><div><b>C 課程</b>'+table(['cid','title','fee'],C,c=>R.some(r=>match(r)&&r[1]===c[0]))+'</div></div>'}
+const reveal=(q,a)=>'<details><summary>'+q+'</summary>'+a+'</details>',code=s=>'<pre>'+esc(s)+'</pre>'
+let current,clock,deadline,drafts=[],typed=[]
+function show(i){clearInterval(clock);current=i;tabs.innerHTML=names.map((n,k)=>'<button class="'+(i===k?'active':'')+'" onclick="show('+k+')">'+(k+1)+' '+n+'</button>').join('')
+lesson.innerHTML='<article id=bodyPanel></article>'+(i<5?'<button onclick="show('+(i+1)+')">下一步 → '+names[i+1]+'</button>':'')
+;[()=>keys(1),()=>join(0),()=>groups(0),()=>design(0),()=>practice(0),mock][i]()}
+function controls(labels,k,f){return labels.map((x,j)=>'<button class="'+(j===k?'active':'')+'" onclick="'+f+'('+j+')">'+x+'</button>').join('')}
+function keys(id){bodyPanel.innerHTML='<h2>三位學生、三次報名，是否人人都報了名？</h2>'+controls(S.map(s=>s[1]),id-1,'pick')+base(id)+'<aside>'+['阿晴的 sid 是 1。黃底有兩筆報名，分別指向 A 和 B。陶藝尚未評分，所以是 NULL，不能當作零分。','家朗只報了攝影。A 同時出現在阿晴和家朗的報名中，所以 cid 不能單獨識別一筆報名。','子欣有學生記錄，報名表卻沒有 sid = 3。沒有報名和已報名但未評分是兩回事。'][id-1]+'</aside>直欄是欄位（field），橫行是記錄（record）。S 每行一人，C 每行一課，R 每行是一個人報一門課。'+reveal('試背：主鍵和外鍵各有甚麼作用？','主鍵 PK 唯一識別記錄，不能為 NULL。外鍵 FK 參照另一表或同一表的候選鍵。R.sid → S.sid，R.cid → C.cid。')+reveal('同一人每課只准報一次。再插入 (1,A,85) 或 (9,A,85) 會怎樣？','前者重複組合主鍵 (sid,cid)，改分數也不行。後者找不到學生 9，違反參照完整性。若可跨學期重報，就要重新考慮鍵，例如加入學期。')}
+function pick(k){keys(k+1)}
+const from=' FROM S LEFT JOIN R ON S.sid=R.sid'
+function join(k){let rows=S.flatMap(([s,n])=>{let a=R.filter(r=>r[0]===s);return (a.length?a:k>=2?[[s,null]]:[]).map(r=>[n,r[1]])})
+if(!k)rows=S.flatMap(s=>R.map(r=>[s[1],r[1],r[0]]))
+if(k===3)rows=rows.filter(r=>r[1]===null)
+bodyPanel.innerHTML=base()+'<h2>子欣在哪一步消失？</h2>'+controls(['漏寫條件','INNER JOIN','LEFT JOIN','只找沒報名'],k,'join')+code(['SELECT S.name,R.cid,R.sid FROM S CROSS JOIN R','SELECT S.name,R.cid FROM S INNER JOIN R ON S.sid=R.sid','SELECT S.name,R.cid'+from,'SELECT S.name,R.cid'+from+' WHERE R.sid IS NULL'][k])+'<b>輸出 '+rows.length+' 行</b>'+table(k?['name','cid']:['name','cid','R.sid'],rows,r=>r[0]==='子欣')+'<aside>'+['每人配全部三次報名，3 × 3 = 9。子欣明明沒報名，卻配到三筆。','只保留 sid 相同的配對。阿晴 2 行＋家朗 1 行＋子欣 0 行。','保留所有左表學生。子欣沒有配對，右邊補 NULL。','檢查右表原本不可為空的鍵。若改查 score IS NULL，阿晴也會出現，因為她有一科未評分。'][k]+'</aside>'}
+function groups(k){bodyPanel.innerHTML=base()+'<h2>「每人」先分組，「至少兩次」再篩組</h2>'+controls(['連表後','每人一組','只留兩次或以上'],k,'groups')+code((k?'SELECT S.sid,COUNT(*),COUNT(R.cid),COUNT(R.score)':'SELECT S.sid,R.cid,R.score')+from+(k?' GROUP BY S.sid':'')+(k===2?' HAVING COUNT(R.cid)>=2':''))+table(k?['sid','COUNT(*)','COUNT(cid)','COUNT(score)']:['sid','cid','score'],k?[[1,2,2,1],[2,1,1,1],[3,1,0,0]].slice(0,k===2?1:3):[...R,[3,null,null]],r=>r[0]===3)+'<aside>子欣有 1 行佔位，0 次報名，0 個已知分數。COUNT(*) 數行，COUNT(欄位) 跳過 NULL。</aside>'+reveal('只計 80 分或以上的報名，哪一步用 WHERE？','分組前用 WHERE R.score >= 80，只剩阿晴的攝影。若要連零次達標的學生也列出，把分數條件加在 LEFT JOIN 的 ON 後面，用 AND 連接。')}
+function design(k){bodyPanel.innerHTML='<h2>攝影改名，要改幾處？</h2>'+controls(['原表 1NF','拆成 2NF','再拆成 3NF'],k,'design')+['<p>每格只有一個值。主鍵是 (sid,cid)。假定每課一位導師，一位導師可教多課。</p>'+table(['sid','姓名','cid','課名','導師編號','導師','分數'],[[1,'阿晴','A','攝影',8,'陳',90],[1,'阿晴','B','陶藝',8,'陳',null],[2,'家朗','A','攝影',8,'陳',70]],r=>r[2]==='A')+'攝影出現兩次。只改一行就會有兩個課名，造成更新異常。','<p>姓名只依賴 sid，課名和導師資料只依賴 cid。移走這些部分相依，分數依賴整對鍵。</p>'+code('學生 (sid, 姓名)\n報名 (sid, cid, 分數)\n課程 (cid, 課名, 導師編號, 導師姓名)')+'課名只改一次，但兩課的導師相同，導師改名仍要改兩次。','<p>cid → 導師編號 → 導師姓名。拆走遞移相依，導師姓名只記一次。</p>'+code('學生 (sid, 姓名)\n報名 (sid, cid, 分數)\n課程 (cid, 課名, 導師編號)\n導師 (導師編號, 導師姓名)')+'課程的導師編號是外鍵。若兩位導師同姓，仍以編號區分。'][k]+'<aside>學生 1 ── 0..多 報名 0..多 ── 1 課程</aside>由一名學生看出去，可以有零至多次報名。反過來，每筆報名必須對應一名學生及一門課。'+reveal('若只剩一人報陶藝，刪掉報名會否失去課名？','原表會，這叫刪除異常。拆表後課程可獨立存在，也能先新增未有人報名的課程。')}
+const tasks=[
+['列出已知分數達 80 的 sid 和 score。','SELECT sid,score FROM R WHERE score>=80','WHERE 篩選記錄。留意剛好 80 分。'],
+['每名學生列出 sid 和報名次數，未報名也要顯示 0。','SELECT S.sid, COUNT(R.cid)'+from+' GROUP BY S.sid','先保留所有學生，再數非空課程編號。'],
+['只列出報名至少兩次的 sid。','SELECT sid FROM R GROUP BY sid HAVING COUNT(*)>=2','每組代表一人，分組後才數次數。'],
+['列出從未報名的學生姓名。','SELECT name'+from+' WHERE R.sid IS NULL','檢查報名表的鍵。也可用 NOT EXISTS。'],
+['列出收費最高的全部課程名稱，保留並列。','SELECT title FROM C WHERE fee=(SELECT MAX(fee) FROM C)','括號先求出最高收費，再逐行比較。只取第一行可能漏掉並列。'],
+['列出每次報名的姓名、課名、收費，依收費由高至低，再按 sid 和 cid 遞增。','SELECT S.name,C.title,C.fee FROM S JOIN R ON S.sid=R.sid JOIN C ON R.cid=C.cid ORDER BY C.fee DESC,S.sid,R.cid','先畫 S → R → C。兩條連線各有一個 ON。']]
+function practice(k){bodyPanel.innerHTML=base()+'<h2>寫一句 SQL，換一組數據再驗證</h2>'+controls(['篩選','零次','分組','從未','最高','三表'],k,'practice')+'<p>'+tasks[k][0]+'</p><textarea aria-label="SQL" id=query spellcheck=false placeholder="SELECT …" oninput="typed['+k+']=this.value"></textarea><button class=active onclick="run('+k+')">執行並核對</button><div id=result aria-live=polite></div>'+reveal('提示',tasks[k][2])+reveal('核對參考寫法',code(tasks[k][1]))+reveal('建表延伸：如何阻止重複報名？',code('CREATE TABLE R (\n sid INTEGER NOT NULL REFERENCES S(sid),\n cid CHAR(1) NOT NULL REFERENCES C(cid),\n score INTEGER CHECK(score BETWEEN 0 AND 100),\n PRIMARY KEY(sid,cid)\n);')+'兩個外鍵分別檢查學生及課程存在。組合主鍵限制同一人同一課只報一次。分數可暫時留空。')+'<small>本機 SQLite 練習，只接受一條 SELECT。核對兩組輸出，忽略欄名，只有第 6 題檢查排序。通過測試不代表取得全部步驟分。</small>';query.value=typed[k]||''}
+let ready
+function engine(){
+  if(!ready)ready=new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='sql-asm.js'
+    script.onload=()=>initSqlJs().then(resolve,reject)
+    script.onerror=()=>{ready=null;reject(Error('請檢查網絡後再試'))}
+    document.head.append(script)
+  })
+  return ready
+}
+async function run(k){let q=query.value.trim().replace(/;$/,'');let target=result
+if(!/^select\s/i.test(q)||q.includes(';'))return target.textContent='請輸入一條 SELECT 查詢。'
+let db
+try{const SQL=await engine();db=new SQL.Database()
+db.run("CREATE TABLE S(sid INTEGER PRIMARY KEY,name TEXT);CREATE TABLE C(cid TEXT PRIMARY KEY,title TEXT,fee INTEGER);CREATE TABLE R(sid INTEGER,cid TEXT,score INTEGER,PRIMARY KEY(sid,cid));INSERT INTO S VALUES(1,'阿晴'),(2,'家朗'),(3,'子欣');INSERT INTO C VALUES('A','攝影',80),('B','陶藝',120);INSERT INTO R VALUES(1,'A',90),(1,'B',NULL),(2,'A',70);PRAGMA query_only=ON;")
+let norm=x=>JSON.stringify(k===5?x:[...x].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))))
+for(let i=0;i<2;i++){
+if(i)db.run("PRAGMA query_only=OFF;INSERT INTO S VALUES(4,'小文'),(5,'阿文');INSERT INTO C VALUES('D','素描',120);INSERT INTO R VALUES(2,'D',80),(2,'B',55),(3,'D',82);PRAGMA query_only=ON;")
+let a=db.exec(q)[0],b=db.exec(tasks[k][1])[0]
+if(!i)target.innerHTML=a?table(a.columns,a.values):'輸出 0 行'
+if(norm(a?.values||[])!==norm(b.values)){target.innerHTML+='<aside>'+(i?'原表正確。加入並列最高收費、一人三次報名及兩位未報名學生後，結果有差異。':'原表結果有差異。')+tasks[k][2]+'</aside>';return}}
+target.innerHTML+='<aside>兩組資料都吻合。試試遮住語句，用一句話解釋每行代表甚麼。</aside>'
+}catch(e){target.textContent='請檢查欄名、表名及語法。'+e.message}finally{db?.close()}}
+const paper=[
+['2 分｜解釋 R 的主鍵選擇。','sid 可重複，cid 也可重複（1）。每人每課只報一次，兩欄合起來唯一且不能再刪欄（1）。'],
+['2 分｜報名時扣減餘額成功，新增報名卻失敗。應如何處理？指出相關交易特性。','兩步放在同一交易，失敗時 ROLLBACK 撤銷扣款（1）。原子性要求全部成功或全部不生效（1）。'],
+['3 分｜用 SQL 列出每門課的 cid 及平均分，只顯示有至少兩個已知分數的課程。','SELECT cid,AVG(score) FROM R GROUP BY cid HAVING COUNT(score)>=2\n欄位及平均（1）、依課分組（1）、以非空分數數目篩組（1）。'],
+['3 分｜圖書館有 Book(bid,title) 和 Loan(bid,sid,day)。列出從未借出的書的編號及書名。','SELECT B.bid,B.title FROM Book B LEFT JOIN Loan L ON B.bid=L.bid WHERE L.bid IS NULL\n輸出兩欄（1）、保留所有書及正確配對（1）、篩出無配對記錄（1）。等效子查詢亦可。'],
+['2 分｜義工只需點名。提出一項限制和理由，防止查看分數。','建立只含姓名、課程和必要識別碼的檢視表（1）。只授予該檢視表讀取權，禁止讀取原表，避免繞過限制（1）。']]
+function mock(){bodyPanel.innerHTML='<h2>原創短卷 · 12 分 · 建議 15 分鐘</h2>'+base()+'<button onclick="deadline=Date.now()+900000;tick()">開始／重新計時</button> <b id=timer></b>'+paper.map(([q,a],i)=>'<p>'+q+'</p><textarea aria-label="第'+(i+1)+'題" oninput="drafts['+i+']=this.value">'+esc(drafts[i]||'')+'</textarea>'+reveal('作答後展開自評',code(a))).join('')+'<small>自訂配分，非官方評分準則。草稿只保留至離開或重新載入此頁。</small>';clock=setInterval(tick,1000);tick()}
+function tick(){if(deadline){let n=Math.max(0,Math.ceil((deadline-Date.now())/1000));timer.textContent=n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'時間到，請核對答案'}}
+show(Math.min(5,Math.max(0,parseInt(location.hash.slice(1))||0)))
+</script></html>

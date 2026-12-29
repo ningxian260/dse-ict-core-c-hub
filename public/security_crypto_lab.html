@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C4 資訊保安與加密互動動畫實驗室</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .hidden { display: none; }
+
+  .mode-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .mode-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .send-btn {
+    margin-left: auto;
+    border: none;
+    background: #10b981;
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .send-btn:hover { background: #059669; }
+
+  /* Crypto Stage */
+  .stage {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .actors {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+    text-align: center;
+  }
+  .actor {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 8px;
+    font-size: 12.5px;
+    transition: all 0.25s;
+  }
+  .actor.hl { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+  .actor.hacker { border-color: #fca5a5; background: #fef2f2; }
+  .actor-icon { font-size: 26px; margin-bottom: 4px; }
+  .actor-name { font-weight: 800; font-size: 13.5px; }
+  .key-tag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .k-pub { background: #dbeafe; color: #1e40af; }
+  .k-pri { background: #fee2e2; color: #991b1b; }
+  .k-sym { background: #fef3c7; color: #92400e; }
+
+  .packet-track {
+    margin-top: 14px;
+    background: #e2e8f0;
+    height: 36px;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .packet {
+    position: absolute;
+    left: 10px;
+    top: 4px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: left 0.8s ease;
+  }
+
+  .callout {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #2563eb;
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  /* Attacks Grid */
+  .atk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .atk-grid { grid-template-columns: repeat(2, 1fr); } }
+  .atk-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .atk-btn.active { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+  .atk-detail {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  /* Backup Table */
+  .bk-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+  .bk-table th, .bk-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  .bk-table th { background: #e2e8f0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">🛡️ C4 資訊保安與加密：互動動畫實驗室</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('crypto', this)">① 對稱／非對稱加密＆數碼簽署動畫</button>
+    <button class="tab-btn" onclick="switchTab('attacks', this)">② 5 大網絡攻擊攻防圖解</button>
+    <button class="tab-btn" onclick="switchTab('backup', this)">③ 完整／增量／差異備份對比</button>
+  </div>
+
+  <!-- TAB 1: CRYPTO -->
+  <div id="tab-crypto">
+    <div class="mode-bar">
+      <button class="mode-btn active" onclick="setCrypto('sym', this)">🔑 對稱加密（1 把鑰匙）</button>
+      <button class="mode-btn" onclick="setCrypto('asym', this)">🔓 非對稱加密（公鑰鎖→私鑰開）</button>
+      <button class="mode-btn" onclick="setCrypto('sig', this)">✍️ 數碼簽署（私鑰簽→公鑰驗）</button>
+      <button class="send-btn" onclick="animatePacket()">▶ 發送數據包動畫</button>
+    </div>
+
+    <div class="stage">
+      <div class="actors">
+        <div id="ac-a" class="actor">
+          <div class="actor-icon">👩🏻‍💻</div>
+          <div class="actor-name">寄件人 Alice</div>
+          <div id="ka"></div>
+        </div>
+        <div id="ac-h" class="actor hacker">
+          <div class="actor-icon">🕵️‍♂️</div>
+          <div class="actor-name">互聯網中途（黑客竊聽）</div>
+          <div id="kh" style="font-size:11.5px;color:#991b1b;margin-top:4px;">準備攔截封包...</div>
+        </div>
+        <div id="ac-b" class="actor">
+          <div class="actor-icon">👨🏻‍💻</div>
+          <div class="actor-name">收件人 Bob</div>
+          <div id="kb"></div>
+        </div>
+      </div>
+
+      <div class="packet-track">
+        <div id="pkt" class="packet" style="left:10px;">📦 待發送</div>
+      </div>
+    </div>
+
+    <div id="crypto-callout" class="callout"></div>
+  </div>
+
+  <!-- TAB 2: ATTACKS -->
+  <div id="tab-attacks" class="hidden">
+    <div class="atk-grid">
+      <button class="atk-btn active" onclick="showAtk(0, this)">🎣<br>網絡釣魚<br>Phishing</button>
+      <button class="atk-btn" onclick="showAtk(1, this)">🌊<br>DDoS 攻擊<br>阻斷服務</button>
+      <button class="atk-btn" onclick="showAtk(2, this)">🕵️<br>中間人攻擊<br>MITM</button>
+      <button class="atk-btn" onclick="showAtk(3, this)">💀<br>勒索軟件<br>Ransomware</button>
+      <button class="atk-btn" onclick="showAtk(4, this)">📱<br>雙重認證<br>2FA 防線</button>
+    </div>
+    <div id="atk-detail" class="atk-detail"></div>
+  </div>
+
+  <!-- TAB 3: BACKUP -->
+  <div id="tab-backup" class="hidden">
+    <div style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;">
+      <strong>🏆 3-2-1 備份黃金法則（2025+ 必背）：</strong><br>
+      保存 <strong>3 份</strong>資料副本 → 存於 <strong>2 種</strong>不同儲存媒體（如硬碟＋雲端）→ 至少 <strong>1 份異地／離線存放</strong>（防勒索軟件及火災！）。
+    </div>
+    <table class="bk-table">
+      <thead>
+        <tr><th>備份類型</th><th>備份什麼內容？</th><th>備份速度＆空間</th><th>還原速度</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>完整備份<br>（Full）</strong></td>
+          <td>每次把<strong>所有檔案</strong>全部備份一次</td>
+          <td>🐢 最慢、最佔空間</td>
+          <td>⚡ <strong>最快</strong>（只需最後 1 份）</td>
+        </tr>
+        <tr>
+          <td><strong>增量備份<br>（Incremental）</strong></td>
+          <td>只備份「自<strong>上次任何備份</strong>後」新增／修改的檔案</td>
+          <td>⚡ <strong>最快、最省空間</strong></td>
+          <td>🐢 <strong>最慢</strong>（須按順序還原：完整＋每天增量）</td>
+        </tr>
+        <tr>
+          <td><strong>差異備份<br>（Differential）</strong></td>
+          <td>只備份「自<strong>上次完整備份</strong>後」的所有變動</td>
+          <td>⚖️ 折衷（越往後越大）</td>
+          <td>⚖️ 較快（只需：上次完整＋最新 1 份差異）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  let cryptoMode = 'sym';
+  const CRYPTO_INFO = {
+    sym: {
+      ka: '<span class="key-tag k-sym">🔑 共用密鑰 K</span>',
+      kb: '<span class="key-tag k-sym">🔑 同一把密鑰 K</span>',
+      mid: '⚠️ 若密鑰 K 在傳送途中被截獲，黑客就能解開密文！',
+      pkt: '🔒 密文（用 K 鎖上）',
+      tip: '<strong>🔑 對稱加密（Symmetric Encryption，如 AES）：</strong><br>• 加密與解密使用<strong>同一把密鑰</strong>。<br>• <strong>優點</strong>：運算極快，適合加密<strong>大量檔案</strong>。<br>• <strong>缺點</strong>：存在<strong>密鑰分發風險</strong>（怎樣安全地把密鑰交給對方而不被偷聽？）。'
+    },
+    asym: {
+      ka: '<span class="key-tag k-pub">🔓 拿 Bob 的公鑰上鎖</span>',
+      kb: '<span class="key-tag k-pri">🗝️ 用 Bob 的私鑰解鎖</span>',
+      mid: '🛡️ 黑客截獲了密文，但只有公鑰打不開！密文安全！',
+      pkt: '🔒 密文（Bob 公鑰鎖上）',
+      tip: '<strong>🔓 非對稱加密（Asymmetric Encryption / PKI，如 RSA）：</strong><br>• <strong>誰收信，就用誰的公鑰加密；只有收件人自己的私鑰能解密！</strong><br>• <strong>優點</strong>：徹底解決密鑰分發風險（私鑰永不傳上網）。<br>• <strong>缺點</strong>：運算較慢（HTTPS 實戰：先用非對稱安全交換「對稱密鑰」，再用對稱高速傳資料！）。'
+    },
+    sig: {
+      ka: '<span class="key-tag k-pri">✍️ 用 Alice 的私鑰簽署</span>',
+      kb: '<span class="key-tag k-pub">✅ 用 Alice 的公鑰驗證</span>',
+      mid: '🛡️ 若黑客中途竄改內容，Bob 用公鑰驗證就會立刻報錯！',
+      pkt: '📄 文件＋數碼簽署',
+      tip: '<strong>✍️ 數碼簽署（Digital Signature）—— 剛好反過來！</strong><br>• <strong>寄件人私鑰</strong>簽署 → <strong>寄件人公鑰</strong>驗證。<br>• <strong>DSE 5** 三大作用</strong>：① <strong>驗證身份</strong>（確定是 Alice 發的）；② <strong>確保完整性</strong>（途中沒被改動）；③ <strong>不可否認性</strong>（Alice 不能賴帳）。'
+    }
+  };
+
+  function setCrypto(m, btn) {
+    cryptoMode = m;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const info = CRYPTO_INFO[m];
+    document.getElementById('ka').innerHTML = info.ka;
+    document.getElementById('kb').innerHTML = info.kb;
+    document.getElementById('kh').textContent = '準備攔截封包...';
+    document.getElementById('pkt').style.left = '10px';
+    document.getElementById('pkt').textContent = '📦 待發送';
+    document.getElementById('crypto-callout').innerHTML = info.tip;
+  }
+
+  function animatePacket() {
+    const info = CRYPTO_INFO[cryptoMode];
+    const pkt = document.getElementById('pkt');
+    const a = document.getElementById('ac-a');
+    const b = document.getElementById('ac-b');
+    const kh = document.getElementById('kh');
+
+    a.classList.add('hl'); b.classList.remove('hl');
+    pkt.style.transition = 'none';
+    pkt.style.left = '10px';
+    pkt.textContent = info.pkt;
+    kh.textContent = '偵測到封包經過...';
+
+    setTimeout(() => {
+      pkt.style.transition = 'left 0.8s ease';
+      pkt.style.left = '42%';
+      setTimeout(() => {
+        kh.textContent = info.mid;
+        setTimeout(() => {
+          pkt.style.left = '76%';
+          a.classList.remove('hl');
+          b.classList.add('hl');
+          setTimeout(() => {
+            pkt.textContent = cryptoMode === 'sig' ? '✅ 驗證通過！' : '🔓 解密成功！';
+          }, 500);
+        }, 700);
+      }, 600);
+    }, 60);
+  }
+
+  const ATTACKS = [
+    '<strong>🎣 網絡釣魚（Phishing）</strong><br>• <strong>手法</strong>：偽造銀行／快遞電郵或假網站（屬社交工程），誘騙用戶輸入密碼或信用卡資料。<br>• <strong>5** 防禦</strong>：仔細檢查真實網址（URL）及數碼證書、切勿點擊不明連結、啟用<strong>雙重認證（2FA）</strong>。',
+    '<strong>🌊 DDoS（分散式阻斷服務攻擊）</strong><br>• <strong>手法</strong>：黑客控制大量被入侵的電腦組成<strong>殭屍網絡（Botnet）</strong>，同時向目標伺服器狂發海量請求，耗盡頻寬與資源令正常用戶無法連線。<br>• <strong>5** 防禦</strong>：使用防火牆／流量清洗過濾異常請求、配合 <strong>CDN 與負載平衡器</strong>分散流量。',
+    '<strong>🕵️ 中間人攻擊（Man-in-the-Middle, MITM）</strong><br>• <strong>手法</strong>：黑客在公共免費 Wi-Fi 等不安全網絡中潛伏於用戶與伺服器之間，暗中竊聽或竄改明文數據。<br>• <strong>5** 防禦</strong>：全程使用 <strong>HTTPS（TLS 加密）</strong> 及 <strong>VPN（虛擬私人網絡）</strong>，避免在公共 Wi-Fi 登入網銀。',
+    '<strong>💀 勒索軟件（Ransomware）</strong><br>• <strong>手法</strong>：惡意程式將受害者硬碟內的所有檔案強行加密鎖死，勒索加密貨幣贖金才給解密鑰匙。<br>• <strong>5** 防禦</strong>：落實 <strong>3-2-1 定期離線備份</strong>（中招直接重裝還原，<strong>切勿支付贖金</strong>）、及時更新作業系統安全補丁。',
+    '<strong>📱 雙重認證（2FA / MFA）防線</strong><br>• <strong>原理</strong>：要求同時通過<strong>兩種不同類別</strong>的驗證：① <strong>你知道的</strong>（密碼）＋ ② <strong>你擁有的</strong>（手機 SMS / 認證器一次性密碼 OTP）或 ③ <strong>你自身的</strong>（指紋／人臉生物認證）。<br>• <strong>好處</strong>：即使密碼外洩，黑客沒有你的手機或指紋仍無法登入！'
+  ];
+
+  function showAtk(i, btn) {
+    document.querySelectorAll('.atk-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('atk-detail').innerHTML = ATTACKS[i];
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['crypto', 'attacks', 'backup'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  setCrypto('sym', document.querySelector('.mode-btn'));
+  showAtk(0, document.querySelector('.atk-btn'));
+</script>
+</body>
+</html>

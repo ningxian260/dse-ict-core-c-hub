@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C4.1 五大惡意軟件 ＋ 五大網絡攻擊視覺圖解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .hidden { display: none; }
+
+  .pick-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .pick-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pick-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+    transition: all 0.15s;
+  }
+  .pick-btn:hover { border-color: #94a3b8; }
+  .pick-btn.active-m { border-color: #7c3aed; background: #faf5ff; color: #5b21b6; }
+  .pick-btn.active-a { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+
+  /* Visual Flow Stage */
+  .stage {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .node {
+    flex: 1;
+    min-width: 140px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .node.warn { border-color: #f59e0b; background: #fffbeb; }
+  .node.danger { border-color: #ef4444; background: #fef2f2; }
+  .node.good { border-color: #10b981; background: #ecfdf5; }
+  .node-ico { font-size: 26px; margin-bottom: 4px; }
+  .arrow { font-size: 20px; font-weight: 800; color: #64748b; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+  .box {
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .box-key { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .box-def { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">🎨 C4.1 視覺圖解：五大惡意軟件 ＋ 五大網絡攻擊</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('malware', this)">① 五大惡意軟件（Malware）</button>
+    <button class="tab-btn" onclick="switchTab('attack', this)">② 五大網絡攻擊（Cyber Attacks）</button>
+  </div>
+
+  <!-- TAB 1: 5 MALWARE -->
+  <div id="tab-malware">
+    <div class="pick-grid" id="m-picks"></div>
+    <div id="m-stage" class="stage"></div>
+  </div>
+
+  <!-- TAB 2: 5 ATTACKS -->
+  <div id="tab-attack" class="hidden">
+    <div class="pick-grid" id="a-picks"></div>
+    <div id="a-stage" class="stage"></div>
+  </div>
+</div>
+
+<script>
+  const MALWARE = [
+    {
+      ico: '🦠', name: '電腦病毒\nVirus',
+      steps: [
+        { ico: '📄+🦠', cls: 'warn', txt: '<strong>依附宿主檔案</strong><br>躲在 .exe 或 Word 檔裡' },
+        { ico: '🖱️', cls: '', txt: '<strong>須用戶雙擊執行</strong><br>你不點開它就不會動' },
+        { ico: '💥', cls: 'danger', txt: '<strong>自我複製感染</strong><br>破壞其他檔案、系統崩潰' }
+      ],
+      key: '<strong>DSE 5** 區分關鍵詞：</strong>必須<strong>依附宿主檔案</strong> ＋ 必須<strong>用戶主動執行</strong>才會觸發並自我複製！',
+      def: '<strong>防禦對策：</strong>安裝並定期更新<strong>防毒軟件</strong>、切勿隨意開啟來歷不明的電郵附件或可執行檔。'
+    },
+    {
+      ico: '🪱', name: '蠕蟲\nWorm',
+      steps: [
+        { ico: '💻', cls: 'warn', txt: '<strong>無須宿主檔案</strong><br>本身就是獨立惡意程式' },
+        { ico: '⚡', cls: 'danger', txt: '<strong>無須用戶點擊</strong><br>自動鑽網絡安全漏洞' },
+        { ico: '🌐💥', cls: 'danger', txt: '<strong>主動橫向散播</strong><br>瞬間塞爆整個 LAN 頻寬！' }
+      ],
+      key: '<strong>DSE 5** 區分關鍵詞（跟病毒對比！）：</strong><strong>無須宿主</strong>、<strong>無須用戶互動</strong>，透過網絡漏洞自動自我複製並癱瘓網絡頻寬！',
+      def: '<strong>防禦對策：</strong>及時更新作業系統<strong>安全補丁（Patch）</strong>修補漏洞、啟用<strong>防火牆</strong>阻擋異常連線。'
+    },
+    {
+      ico: '🐴', name: '特洛伊木馬\nTrojan',
+      steps: [
+        { ico: '🎁', cls: 'warn', txt: '<strong>偽裝成合法軟件</strong><br>如免費遊戲、破解工具' },
+        { ico: '⬇️', cls: '', txt: '<strong>誘騙用戶下載安裝</strong><br>表面正常運作' },
+        { ico: '🚪🕵️', cls: 'danger', txt: '<strong>暗開後門（Backdoor）</strong><br>不自我複製，但讓黑客遠控！' }
+      ],
+      key: '<strong>DSE 5** 區分關鍵詞：</strong><strong>偽裝成有用軟件</strong>誘騙安裝，<strong>不會自我複製</strong>，專門在背後開後門讓黑客遠程控制或偷資料！',
+      def: '<strong>防禦對策：</strong>只從官方商店下載軟件、絕不安裝盜版破解工具、開啟防火牆監控異常外連。'
+    },
+    {
+      ico: '🔒', name: '勒索軟件\nRansomware',
+      steps: [
+        { ico: '📁', cls: '', txt: '<strong>潛入受害電腦</strong><br>經釣魚郵件或漏洞入侵' },
+        { ico: '🔐', cls: 'danger', txt: '<strong>強行加密所有檔案</strong><br>照片、文件全部打不開' },
+        { ico: '💰', cls: 'danger', txt: '<strong>勒索加密貨幣贖金</strong><br>威脅付錢才給解密鑰匙' }
+      ],
+      key: '<strong>DSE 5** 區分關鍵詞：</strong>將受害者重要檔案<strong>加密鎖死</strong>並勒索贖金，令機構業務停頓！',
+      def: '<strong>防禦對策：</strong>落實 <strong>3-2-1 定期離線備份</strong>（中招直接重裝還原，<strong>切勿支付贖金</strong>，因付錢也不保證拿回資料！）。'
+    },
+    {
+      ico: '👁️', name: '間諜軟件\nSpyware',
+      steps: [
+        { ico: '⌨️', cls: '', txt: '<strong>用戶正常打字</strong><br>輸入網銀帳號與密碼' },
+        { ico: '🕵️', cls: 'warn', txt: '<strong>鍵盤側錄 Keylogger</strong><br>暗中記錄每一次按鍵' },
+        { ico: '📡💀', cls: 'danger', txt: '<strong>偷偷傳回黑客</strong><br>竊取密碼與個人私隱' }
+      ],
+      key: '<strong>DSE 5** 區分關鍵詞：</strong>暗中監察用戶活動，其中<strong>鍵盤側錄（Keylogger）</strong>專門記錄按鍵內容以竊取密碼！',
+      def: '<strong>防禦對策：</strong>安裝反間諜／防毒軟件、網銀登入啟用<strong>雙重認證（2FA）</strong>或螢幕虛擬鍵盤。'
+    }
+  ];
+
+  const ATTACKS = [
+    {
+      ico: '🎣', name: '網絡釣魚\nPhishing',
+      steps: [
+        { ico: '📧', cls: 'warn', txt: '<strong>假冒官方電郵／短訊</strong><br>「你的銀行戶口被凍結！」' },
+        { ico: '🌐', cls: 'danger', txt: '<strong>點擊連結進假網站</strong><br>網址藏破綻：bank-1ogin.com' },
+        { ico: '💳', cls: 'danger', txt: '<strong>騙走帳號與密碼</strong><br>受害者親手輸入機密資料' }
+      ],
+      key: '<strong>運作原理：</strong>偽冒銀行或官方機構發送假訊息與假網站，誘騙受害者主動交出密碼或信用卡資料。',
+      def: '<strong>5** 滿分防禦：</strong>核對真實網址拼寫及 HTTPS 數碼證書、切勿點擊可疑連結、啟用<strong>雙重認證（2FA）</strong>。'
+    },
+    {
+      ico: '🌊', name: 'DDoS 攻擊\n阻斷服務',
+      steps: [
+        { ico: '🧟‍♂️', cls: 'warn', txt: '<strong>殭屍網絡（Botnet）</strong><br>黑客控制成千上萬部肉雞' },
+        { ico: '🌊', cls: 'danger', txt: '<strong>同時發送海量假請求</strong><br>瞬間灌爆頻寬與運算資源' },
+        { ico: '🚫', cls: 'danger', txt: '<strong>伺服器癱瘓當機</strong><br>合法正常用戶無法連線！' }
+      ],
+      key: '<strong>運作原理：</strong>分散式阻斷服務（Distributed Denial of Service）——用殭屍網絡淹沒伺服器，令正常用戶無法存取。',
+      def: '<strong>5** 滿分防禦：</strong>部署防火牆／DDoS 流量清洗與限流、配合 <strong>CDN 與負載平衡器</strong>分散流量。'
+    },
+    {
+      ico: '🕵️', name: '中間人攻擊\nMITM',
+      steps: [
+        { ico: '📱', cls: '', txt: '<strong>你在公用免費 Wi-Fi</strong><br>發送未加密的明文資料' },
+        { ico: '🕵️', cls: 'danger', txt: '<strong>黑客潛伏在正中間</strong><br>暗中截聽甚至竄改封包！' },
+        { ico: '🏦', cls: '', txt: '<strong>目標伺服器</strong><br>雙方都以為在直接對話' }
+      ],
+      key: '<strong>運作原理：</strong>Man-in-the-Middle——攻擊者暗中介入通訊雙方之間（常見於無加密公用 Wi-Fi），竊聽或竄改數據。',
+      def: '<strong>5** 滿分防禦：</strong>全程使用 <strong>HTTPS（SSL/TLS 加密）</strong>、使用 <strong>VPN</strong>、避免在公用 Wi-Fi 登入網銀。'
+    },
+    {
+      ico: '🗣️', name: '社交工程\nSocial Eng.',
+      steps: [
+        { ico: '📞', cls: 'warn', txt: '<strong>假冒 IT 職員致電</strong><br>不靠程式漏洞，專攻人性！' },
+        { ico: '😰', cls: 'danger', txt: '<strong>利用信任／恐懼／貪念</strong><br>「系統故障，快把密碼給我！」' },
+        { ico: '🔑', cls: 'danger', txt: '<strong>員工親口說出機密</strong><br>黑客零技術輕鬆入侵' }
+      ],
+      key: '<strong>運作原理：</strong>利用<strong>人性弱點</strong>（信任、恐懼、貪念）而非電腦技術漏洞，誘騙員工透露密碼或機密。',
+      def: '<strong>5** 滿分防禦：</strong>加強<strong>員工網絡保安培訓</strong>、建立嚴格的<strong>身份核實程序</strong>（絕不在電話透露密碼）。'
+    },
+    {
+      ico: '🔨', name: '暴力破解\nBrute-force',
+      steps: [
+        { ico: '🤖', cls: 'warn', txt: '<strong>自動化破解程式</strong><br>高速窮舉所有密碼組合' },
+        { ico: '🔢', cls: 'danger', txt: '<strong>每秒試百萬次</strong><br>0000 → 0001 → 123456...' },
+        { ico: '🔓', cls: 'danger', txt: '<strong>弱密碼秒被撞破</strong><br>帳號遭黑客非法登入' }
+      ],
+      key: '<strong>運作原理：</strong>利用電腦程式自動高速嘗試所有可能的密碼組合，直到猜中正確密碼為止。',
+      def: '<strong>5** 滿分防禦：</strong>設定<strong>高強度複雜密碼</strong>、<strong>限制錯誤登入次數</strong>（鎖定帳號）、啟用 <strong>2FA</strong> 與驗證碼（CAPTCHA）。'
+    }
+  ];
+
+  function renderPickers(list, containerId, activeClass, cbName, activeIdx) {
+    document.getElementById(containerId).innerHTML = list.map((it, i) => `
+      <button class="pick-btn ${i===activeIdx?activeClass:''}" onclick="${cbName}(${i})">
+        <div style="font-size:20px;margin-bottom:2px;">${it.ico}</div>
+        <div style="white-space:pre-line;">${it.name}</div>
+      </button>
+    `).join('');
+  }
+
+  function renderStage(item, stageId) {
+    const flowHtml = item.steps.map((s, idx) => `
+      <div class="node ${s.cls}">
+        <div class="node-ico">${s.ico}</div>
+        <div>${s.txt}</div>
+      </div>
+      ${idx < item.steps.length - 1 ? '<div class="arrow">➜</div>' : ''}
+    `).join('');
+    document.getElementById(stageId).innerHTML = `
+      <div class="flow">${flowHtml}</div>
+      <div class="info-grid">
+        <div class="box box-key">${item.key}</div>
+        <div class="box box-def">${item.def}</div>
+      </div>
+    `;
+  }
+
+  function showM(i) {
+    renderPickers(MALWARE, 'm-picks', 'active-m', 'showM', i);
+    renderStage(MALWARE[i], 'm-stage');
+  }
+  function showA(i) {
+    renderPickers(ATTACKS, 'a-picks', 'active-a', 'showA', i);
+    renderStage(ATTACKS[i], 'a-stage');
+  }
+
+  function switchTab(t, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-malware').classList.toggle('hidden', t !== 'malware');
+    document.getElementById('tab-attack').classList.toggle('hidden', t !== 'attack');
+  }
+
+  showM(0);
+  showA(0);
+</script>
+</body>
+</html>

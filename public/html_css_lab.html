@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C3.1 & C3.2 滿分衝刺：HTML5 / CSS3 雙向聯動實驗室</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --hl-bg: #fef08a;
+    --hl-ring: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 6px; }
+  .subtitle { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .hidden { display: none; }
+
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .preset-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  /* 1-to-1 Linked Split View */
+  .split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 680px) { .split { grid-template-columns: 1fr; } }
+  .pane-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+
+  .code-lines {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    min-height: 215px;
+  }
+  .code-line {
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .code-line:hover, .code-line.active {
+    background: rgba(250, 204, 21, 0.22);
+    border-left-color: #facc15;
+    color: #fef08a;
+  }
+
+  .preview-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    padding: 12px;
+    min-height: 215px;
+    font-size: 13.5px;
+  }
+  .pv-item {
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 4px;
+  }
+  .pv-item.active {
+    background: var(--hl-bg) !important;
+    border-color: var(--hl-ring) !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  }
+  .preview-box table { border-collapse: collapse; width: 100%; }
+  .preview-box th, .preview-box td { border: 1px solid #64748b; padding: 6px 8px; text-align: left; }
+  .preview-box th { background: #e2e8f0; }
+
+  .callout {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #2563eb;
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* CSS Tab */
+  .css-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .css-grid { grid-template-columns: 1fr; } }
+  .ctrl-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .rule-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .rule-btn.active { background: #eff6ff; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); }
+  .box-demo-outer {
+    background: #fed7aa; padding: 14px; border-radius: 10px; text-align: center;
+    font-size: 12px; font-weight: 700; color: #9a3412;
+  }
+  .box-demo-border {
+    background: #fef08a; border: 4px solid #ca8a04; padding: 12px; border-radius: 8px;
+    color: #713f12; margin-top: 6px;
+  }
+  .box-demo-content {
+    background: #bfdbfe; color: #1e3a8a; padding: 10px; border-radius: 6px; margin-top: 6px;
+  }
+  .slider-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .slider-row label { width: 88px; font-weight: 700; }
+
+  /* Path Tab */
+  .tree-box {
+    font-family: ui-monospace, Menlo, monospace;
+    background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px;
+    font-size: 13px; line-height: 1.6; margin-bottom: 10px;
+  }
+  .path-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .path-table th, .path-table td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+  .path-table th { background: #e2e8f0; }
+
+  /* Debug Tab */
+  .bug-card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .bug-code {
+    font-family: ui-monospace, Menlo, monospace;
+    background: #1e293b;
+    color: #fca5a5;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    margin: 6px 0;
+  }
+  .fix-code {
+    font-family: ui-monospace, Menlo, monospace;
+    background: #064e3b;
+    color: #a7f3d0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    margin: 6px 0;
+  }
+  .fix-btn {
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">🧱 C3.1 & C3.2 滿分衝刺：HTML5 / CSS3 雙向聯動實驗室</h1>
+  <p class="subtitle">👆 把滑鼠指到或點擊<strong>左邊任何一行程式碼</strong>，右邊對應的網頁畫面就會<strong>同步發光</strong>並跳出白話解釋，不用死背！</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('html', this)">① HTML 程式碼↔畫面雙向聯動</button>
+    <button class="tab-btn" onclick="switchTab('css', this)">② CSS 選擇器試衣間＋盒模型</button>
+    <button class="tab-btn" onclick="switchTab('path', this)">③ 相對／絕對路徑</button>
+    <button class="tab-btn" onclick="switchTab('debug', this)">④ 🏆 DSE 滿分改錯實戰</button>
+  </div>
+
+  <!-- TAB 1: 1-TO-1 LINKED HTML -->
+  <div id="tab-html">
+    <div class="presets">
+      <button class="preset-btn active" onclick="loadLinked('basic', this)">1. 網頁基本骨架</button>
+      <button class="preset-btn" onclick="loadLinked('linkimg', this)">2. 圖片與超連結</button>
+      <button class="preset-btn" onclick="loadLinked('list', this)">3. 清單（ul / ol）</button>
+      <button class="preset-btn" onclick="loadLinked('table', this)">4. 表格合併（必考）</button>
+      <button class="preset-btn" onclick="loadLinked('form', this)">5. 表單（必考）</button>
+    </div>
+    <div class="split">
+      <div>
+        <div class="pane-label">⌨️ 左邊：點擊／滑過任一行程式碼</div>
+        <div id="linked-code" class="code-lines"></div>
+      </div>
+      <div>
+        <div class="pane-label">🖥️ 右邊：對應網頁畫面（也會同步發光！）</div>
+        <div id="linked-preview" class="preview-box"></div>
+      </div>
+    </div>
+    <div id="linked-callout" class="callout"></div>
+  </div>
+
+  <!-- TAB 2: CSS INTERACTIVE -->
+  <div id="tab-css" class="hidden">
+    <div class="css-grid">
+      <div class="ctrl-card">
+        <div style="font-weight:800;margin-bottom:6px;">🎨 點擊下方 CSS 規則，看右邊哪一句變色（優先權實測）</div>
+        <button class="rule-btn active" onclick="applyCssDemo(0, this)">1️⃣ p { color: blue; }　（標籤選擇器：全部段落變藍）</button>
+        <button class="rule-btn" onclick="applyCssDemo(1, this)">2️⃣ .vip { color: purple; background: #f3e8ff; }　（Class 用點 .）</button>
+        <button class="rule-btn" onclick="applyCssDemo(2, this)">3️⃣ #main { color: red; font-weight: bold; }　（ID 用井號 #，打贏 Class！）</button>
+        <button class="rule-btn" onclick="applyCssDemo(3, this)">4️⃣ style="color: green;"　（行內 Inline：權力最大，打贏所有人！）</button>
+        <div id="css-live-box" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:8px;">
+          <div id="demo-p1" style="padding:4px 6px;border-radius:6px;">&lt;p&gt; 我是普通段落（沒有 class 或 id）&lt;/p&gt;</div>
+          <div id="demo-p2" style="padding:4px 6px;border-radius:6px;">&lt;p class="vip"&gt; 我有 class="vip"&lt;/p&gt;</div>
+          <div id="demo-p3" style="padding:4px 6px;border-radius:6px;">&lt;p id="main" class="vip"&gt; 我同時有 id="main" 和 class="vip"&lt;/p&gt;</div>
+        </div>
+        <div id="css-explain" style="font-size:12px;color:#1e3a8a;margin-top:8px;line-height:1.55;"></div>
+      </div>
+
+      <div class="ctrl-card">
+        <div style="font-weight:800;margin-bottom:6px;">📦 CSS 盒模型（Box Model）拉桿</div>
+        <div class="slider-row">
+          <label>Margin 外距</label>
+          <input type="range" min="4" max="24" value="12" oninput="updateBox()" id="sl-m" />
+          <span id="val-m">12px</span>
+        </div>
+        <div class="slider-row">
+          <label>Border 邊框</label>
+          <input type="range" min="1" max="8" value="4" oninput="updateBox()" id="sl-b" />
+          <span id="val-b">4px</span>
+        </div>
+        <div class="slider-row">
+          <label>Padding 內距</label>
+          <input type="range" min="4" max="24" value="12" oninput="updateBox()" id="sl-p" />
+          <span id="val-p">12px</span>
+        </div>
+        <div id="box-m" class="box-demo-outer" style="padding:12px;">
+          Margin（外距：盒子跟別人的距離）
+          <div id="box-b" class="box-demo-border" style="border-width:4px;padding:12px;">
+            Border（邊框）＋ Padding（內距：文字到邊框留白）
+            <div class="box-demo-content">Content（內容：文字／圖片）</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#475569;margin-top:8px;">
+          🏆 <strong>優先權總口訣</strong>：引入方式 <strong>行內 &gt; 內部 &gt; 外部</strong>；選擇器 <strong>ID(#) &gt; Class(.) &gt; 標籤</strong>。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PATHS -->
+  <div id="tab-path" class="hidden">
+    <div class="tree-box">
+📁 website/（網站主資料夾）<br>
+├── 📄 index.html　　　← 假設我們現在在這裡<br>
+├── 📁 images/<br>
+│   └── 🖼️ logo.png<br>
+└── 📁 pages/<br>
+    └── 📄 about.html　← 在子資料夾裡，要「退回上一層」必須寫 ../
+    </div>
+    <table class="path-table">
+      <thead>
+        <tr><th>路徑類型</th><th>寫法範例</th><th>DSE 5** 必背優缺點</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>相對路徑<br>（Relative Path）</strong></td>
+          <td>在 <code>index.html</code>：<code>images/logo.png</code><br>在 <code>about.html</code>：<code>../images/logo.png</code></td>
+          <td>以目前檔案為起點（<code>../</code>＝退回上一層）。<br>✅ <strong>優點</strong>：整個網站搬移伺服器或換域名時，<strong>無需逐條修改路徑</strong>！</td>
+        </tr>
+        <tr>
+          <td><strong>絕對路徑<br>（Absolute Path）</strong></td>
+          <td><code>https://www.edb.gov.hk/logo.png</code></td>
+          <td>包含完整協定與域名。<br>✅ <strong>用途</strong>：連結到<strong>其他外部網站</strong>時必須使用。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB 4: DSE FULL-MARKS DEBUG DRILL -->
+  <div id="tab-debug" class="hidden">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">DSE 卷一最常考「找出以下程式碼的錯誤並改正」！先自己看哪裡錯，再點按鈕看滿分改法：</div>
+    <div id="bug-list"></div>
+  </div>
+</div>
+
+<script>
+  const LINKED_DATA = {
+    basic: [
+      { code: '<title>我的筆記網</title>', html: '<div style="background:#e2e8f0;padding:4px 8px;border-radius:6px;font-size:12px;">🌐 瀏覽器分頁標題：<strong>我的筆記網</strong></div>', tip: '<strong>&lt;title&gt;</strong> 必須寫在 <code>&lt;head&gt;</code> 裡面，決定瀏覽器最上方「分頁」的名字，不會出現在網頁正文中！' },
+      { code: '<h1>DSE ICT 5** 筆記</h1>', html: '<h2 style="margin:2px 0;">DSE ICT 5** 筆記</h2>', tip: '<strong>&lt;h1&gt;</strong> 是最大的一級標題（h1 最大，h6 最小），搜尋器（SEO）最重視 h1！' },
+      { code: '<p>HTML 負責網頁<strong>骨架</strong></p>', html: '<p style="margin:2px 0;">HTML 負責網頁<strong>骨架</strong></p>', tip: '<strong>&lt;p&gt;</strong> 是段落（Paragraph），裡面的 <strong>&lt;strong&gt;</strong> 代表強調粗體。' },
+      { code: '<hr>', html: '<hr style="margin:6px 0;border:none;border-top:2px solid #94a3b8;">', tip: '<strong>&lt;hr&gt;</strong> 是一條水平分隔線，屬於<strong>單標籤</strong>（不需要寫 <code>&lt;/hr&gt;</code>）。' },
+      { code: '第一行<br>強制換到第二行', html: '<div>第一行<br>強制換到第二行</div>', tip: '<strong>&lt;br&gt;</strong> 是強制換行（Line Break），同樣是<strong>單標籤</strong>！' }
+    ],
+    linkimg: [
+      { code: '<a href="https://www.hkeaa.edu.hk" target="_blank">考評局網站</a>', html: '<a href="javascript:void(0)" style="color:#2563eb;text-decoration:underline;font-weight:700;">🔗 考評局網站（點開新分頁）</a>', tip: '<strong>&lt;a&gt;</strong> 是超連結：<code>href</code> 寫目標網址，<code>target="_blank"</code> 代表<strong>在新分頁開啟</strong>！' },
+      { code: '<img src="school.jpg" alt="學校大門照片" width="120">', html: '<div style="display:inline-flex;align-items:center;gap:8px;border:1px dashed #64748b;padding:8px;border-radius:8px;background:#f8fafc;">🖼️ <span style="font-size:12px;">[圖片：學校大門照片]</span></div>', tip: '<strong>&lt;img&gt;（單標籤）必考滿分點</strong>：<code>src</code> 放圖片路徑，<strong><code>alt</code> 有兩大用途</strong>：① 圖片載入失敗時顯示替代文字；② 供視障人士的<strong>螢幕閱讀器</strong>朗讀！' }
+    ],
+    list: [
+      { code: '<ul> <!-- 無序清單（圓點） -->', html: '<div style="font-size:12px;color:#64748b;">▼ 以下是 &lt;ul&gt; 無序清單（圓點符號）：</div>', tip: '<strong>&lt;ul&gt;</strong> = Unordered List（無序清單），適合沒有先後順序的項目，預設顯示圓點。' },
+      { code: '  <li>路由器</li>\n  <li>交換器</li>', html: '<ul style="margin:2px 0 6px 18px;padding:0;"><li>路由器</li><li>交換器</li></ul>', tip: '清單裡的每一項都必須用 <strong>&lt;li&gt;...&lt;/li&gt;</strong>（List Item）包起來！' },
+      { code: '<ol> <!-- 有序清單（編號） -->', html: '<div style="font-size:12px;color:#64748b;">▼ 以下是 &lt;ol&gt; 有序清單（自動 1, 2 編號）：</div>', tip: '<strong>&lt;ol&gt;</strong> = Ordered List（有序清單），適合有先後步驟的內容（如搜尋器三步驟）。' },
+      { code: '  <li>網頁爬蟲</li>\n  <li>建立索引</li>', html: '<ol style="margin:2px 0 0 18px;padding:0;"><li>網頁爬蟲</li><li>建立索引</li></ol>', tip: '同樣每項用 <code>&lt;li&gt;</code> 包住，瀏覽器會自動加上 1.、2. 編號。' }
+    ],
+    table: [
+      { code: '<table> ... </table>', html: '<div style="font-size:12px;color:#64748b;">▼ 整個表格最外層由 &lt;table&gt; 包住：</div>', tip: '<strong>&lt;table&gt;</strong> 宣告一個表格，裡面一列一列用 <code>&lt;tr&gt;</code> 堆疊。' },
+      { code: '<tr><th>科目</th><th>目標</th></tr>', html: '<table><tr><th>科目</th><th>目標</th></tr></table>', tip: '<strong>&lt;tr&gt;</strong>＝橫列（Table Row）；<strong>&lt;th&gt;</strong>＝表頭格（Table Header，自動粗體）。' },
+      { code: '<tr><td>ICT</td><td>5**</td></tr>', html: '<table><tr><td>ICT</td><td>5**</td></tr></table>', tip: '<strong>&lt;td&gt;</strong>＝普通資料格（Table Data）。' },
+      { code: '<tr><td colspan="2">橫向合併兩欄</td></tr>', html: '<table><tr><td colspan="2" style="text-align:center;background:#fef9c3;">橫向合併兩欄（colspan="2"）</td></tr></table>', tip: '<strong>DSE 必考合併</strong>：<code>colspan="2"</code>＝橫向跨 2 欄（Column）；<code>rowspan="2"</code>＝直向跨 2 列（Row）！' }
+    ],
+    form: [
+      { code: '<form action="login.php" method="POST">', html: '<div style="font-size:12px;color:#64748b;">📋 表單開始（使用 POST 隱藏傳送）</div>', tip: '<strong>method="POST"</strong> 把資料藏在 HTTP 封包內傳送（安全，適合密碼）；<code>GET</code> 會把資料暴露在網址列！' },
+      { code: '密碼：<input type="password" name="pwd">', html: '<div>密碼：<input type="password" value="123456" style="padding:3px 6px;border:1px solid #94a3b8;border-radius:4px;"></div>', tip: '<strong>type="password"</strong> 會把輸入的字變成黑點（●●●●），防止旁人偷窺！' },
+      { code: '<input type="radio" name="cls" value="6A"> 6A\n<input type="radio" name="cls" value="6B"> 6B', html: '<div>班別：<input type="radio" name="dcls" checked> 6A <input type="radio" name="dcls"> 6B</div>', tip: '<strong>DSE 超常考陷阱</strong>：同一組單選鈕（<code>radio</code>）必須設定<strong>相同的 <code>name</code></strong>（這裡都是 <code>cls</code>），才能實現「只能二選一」！' },
+      { code: '<input type="submit" value="登入">', html: '<div><button type="button" style="background:#2563eb;color:#fff;border:none;padding:4px 12px;border-radius:6px;font-weight:700;">登入</button></div>', tip: '<strong>type="submit"</strong> 是提交按鈕，點擊後就會把表單資料送到 <code>action</code> 指定的程式（如 <code>login.php</code>）。' }
+    ]
+  };
+
+  let curKey = 'basic';
+  function loadLinked(key, btn) {
+    curKey = key;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const items = LINKED_DATA[key];
+    document.getElementById('linked-code').innerHTML = items.map((it, i) =>
+      `<div class="code-line" id="cl-${i}" onmouseenter="hl(${i})" onclick="hl(${i})">${esc(it.code)}</div>`
+    ).join('');
+    document.getElementById('linked-preview').innerHTML = items.map((it, i) =>
+      `<div class="pv-item" id="pv-${i}" onmouseenter="hl(${i})" onclick="hl(${i})">${it.html}</div>`
+    ).join('');
+    hl(0);
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function hl(idx) {
+    const items = LINKED_DATA[curKey];
+    items.forEach((_, i) => {
+      document.getElementById('cl-' + i)?.classList.toggle('active', i === idx);
+      document.getElementById('pv-' + i)?.classList.toggle('active', i === idx);
+    });
+    document.getElementById('linked-callout').innerHTML = '💡 <strong>當前對應解說：</strong>' + items[idx].tip;
+  }
+
+  function applyCssDemo(mode, btn) {
+    document.querySelectorAll('.rule-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const p1 = document.getElementById('demo-p1');
+    const p2 = document.getElementById('demo-p2');
+    const p3 = document.getElementById('demo-p3');
+    [p1, p2, p3].forEach(p => { p.style.color = '#0f172a'; p.style.background = 'transparent'; p.style.fontWeight = '400'; });
+
+    const exp = document.getElementById('css-explain');
+    if (mode === 0) {
+      [p1, p2, p3].forEach(p => p.style.color = '#2563eb');
+      exp.innerHTML = '✅ <strong>標籤選擇器 p</strong>：三個段落全部變藍色！';
+    } else if (mode === 1) {
+      p1.style.color = '#2563eb';
+      [p2, p3].forEach(p => { p.style.color = '#7c3aed'; p.style.background = '#f3e8ff'; });
+      exp.innerHTML = '✅ <strong>Class（.vip）打贏標籤 p</strong>：有 <code>class="vip"</code> 的第 2、3 句變成紫色＋淺紫底！';
+    } else if (mode === 2) {
+      p1.style.color = '#2563eb';
+      p2.style.color = '#7c3aed'; p2.style.background = '#f3e8ff';
+      p3.style.color = '#dc2626'; p3.style.background = '#fef2f2'; p3.style.fontWeight = '800';
+      exp.innerHTML = '✅ <strong>ID（#main）打贏 Class（.vip）</strong>：第 3 句雖然同時有 class 和 id，但 ID 優先權更高，所以變紅色粗體！';
+    } else {
+      p1.style.color = '#2563eb';
+      p2.style.color = '#7c3aed'; p2.style.background = '#f3e8ff';
+      p3.style.color = '#15803d'; p3.style.background = '#dcfce7'; p3.style.fontWeight = '800';
+      exp.innerHTML = '✅ <strong>行內樣式 Inline（style="color:green;"）權力最大</strong>：直接覆蓋掉 ID、Class 和外部 CSS，第 3 句變綠色！';
+    }
+  }
+
+  function updateBox() {
+    const m = document.getElementById('sl-m').value;
+    const b = document.getElementById('sl-b').value;
+    const p = document.getElementById('sl-p').value;
+    document.getElementById('val-m').textContent = m + 'px';
+    document.getElementById('val-b').textContent = b + 'px';
+    document.getElementById('val-p').textContent = p + 'px';
+    document.getElementById('box-m').style.padding = m + 'px';
+    document.getElementById('box-b').style.borderWidth = b + 'px';
+    document.getElementById('box-b').style.padding = p + 'px';
+  }
+
+  const BUGS = [
+    {
+      title: '陷阱 1：圖片缺少無障礙屬性',
+      bad: '<img src="logo.png">',
+      good: '<img src="logo.png" alt="學校校徽">',
+      why: '<strong>滿分答法：</strong>必須加上 <code>alt</code> 屬性，以便圖片載入失敗時顯示替代文字，並讓視障人士的螢幕閱讀器朗讀。'
+    },
+    {
+      title: '陷阱 2：單選鈕（Radio）竟然可以同時選兩個！',
+      bad: '<input type="radio" name="q1"> 男　<input type="radio" name="q2"> 女',
+      good: '<input type="radio" name="gender"> 男　<input type="radio" name="gender"> 女',
+      why: '<strong>滿分答法：</strong>同一組單選鈕的 <code>name</code> 屬性必須完全相同（都改為 <code>gender</code>），才會互斥單選！'
+    },
+    {
+      title: '陷阱 3：用 GET 傳送登入密碼',
+      bad: '<form action="login.php" method="GET"> ...密碼... </form>',
+      good: '<form action="login.php" method="POST"> ...密碼... </form>',
+      why: '<strong>滿分答法：</strong><code>GET</code> 會把密碼明文暴露在網址列及瀏覽紀錄中，極不安全；敏感資料必須改用 <code>POST</code>！'
+    },
+    {
+      title: '陷阱 4：子資料夾寫錯相對路徑',
+      bad: '（在 pages/about.html 裡寫）<img src="images/logo.png" alt="Logo">',
+      good: '（在 pages/about.html 裡寫）<img src="../images/logo.png" alt="Logo">',
+      why: '<strong>滿分答法：</strong><code>about.html</code> 在 <code>pages/</code> 子資料夾內，必須先用 <code>../</code> 退回上一層，才能進入 <code>images/</code>！'
+    }
+  ];
+
+  function renderBugs() {
+    document.getElementById('bug-list').innerHTML = BUGS.map((b, i) => `
+      <div class="bug-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:13.5px;">❌ ${b.title}</strong>
+          <button class="fix-btn" onclick="toggleBug(${i}, this)">👁️ 查看滿分改正</button>
+        </div>
+        <div class="bug-code">${esc(b.bad)}</div>
+        <div id="bug-fix-${i}" class="hidden">
+          <div class="fix-code">✅ ${esc(b.good)}</div>
+          <div style="font-size:12.5px;color:#065f46;line-height:1.55;">${b.why}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleBug(i, btn) {
+    const el = document.getElementById('bug-fix-' + i);
+    const hidden = el.classList.toggle('hidden');
+    btn.textContent = hidden ? '👁️ 查看滿分改正' : '🙈 隱藏答案';
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['html', 'css', 'path', 'debug'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  loadLinked('basic', document.querySelector('.preset-btn'));
+  applyCssDemo(0, document.querySelector('.rule-btn'));
+  renderBugs();
+</script>
+</body>
+</html>

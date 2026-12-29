@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EA3 SQL 終極對比記憶表（DDL vs DML ＋ 查詢全對照）</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .title { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .hidden { display: none; }
+
+  .vs-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .vs-head {
+    background: #0f172a;
+    color: #fff;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 600px) { .vs-grid { grid-template-columns: 1fr; } }
+  .side {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .side-ddl { background: #eff6ff; border-right: 1px solid #bfdbfe; }
+  .side-dml { background: #ecfdf5; }
+  @media (max-width: 600px) { .side-ddl { border-right: none; border-bottom: 1px solid #bfdbfe; } }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+  .tag-ddl { background: #2563eb; color: #fff; }
+  .tag-dml { background: #059669; color: #fff; }
+  .sql {
+    display: block;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11.5px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin: 5px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; color: #1e3a8a; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">⚔️ SQL 終極對比記憶表（左右對照，再也不會搞混 ADD 和 INSERT！）</h1>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="sw(0, this)">① 3 對最易混淆（DDL 骨架 vs DML 資料）</button>
+    <button class="tab-btn" onclick="sw(1, this)">② 查詢 6 步 ＋ 4 種 JOIN 一張表對照</button>
+  </div>
+
+  <!-- TAB 0: DDL vs DML -->
+  <div id="p0">
+    <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:9px;padding:8px 11px;font-size:12.5px;margin-bottom:10px;">
+      <strong>💡 一句話分清兩大陣營：</strong><strong>DDL（藍色）</strong>＝改「表格的<strong>房子骨架</strong>（建表、加直欄、刪整張表）」；<strong>DML（綠色）</strong>＝改「表格裡面的<strong>住戶資料</strong>（加橫列、改分數、刪橫列）」！
+    </div>
+
+    <div class="vs-card">
+      <div class="vs-head">對比 1：「加東西」—— ADD（加直欄） vs INSERT（加橫列）</div>
+      <div class="vs-grid">
+        <div class="side side-ddl">
+          <span class="tag tag-ddl">DDL：改表格結構</span><br>
+          <strong><code>ALTER TABLE ... ADD</code></strong>＝在表上多開一條<strong>新直欄（欄位）</strong><br>
+          <span class="sql">ALTER TABLE STUDENT ADD PHONE CHAR(8);</span>
+          👉 效果：原本 4 欄變成 5 欄（多了「電話」欄）
+        </div>
+        <div class="side side-dml">
+          <span class="tag tag-dml">DML：改裡面資料</span><br>
+          <strong><code>INSERT INTO ... VALUES</code></strong>＝往表裡塞進一行<strong>新橫列（記錄）</strong><br>
+          <span class="sql">INSERT INTO STUDENT VALUES ('S05','嘉欣','6A',90);</span>
+          👉 效果：原本 4 個學生變成 5 個學生！
+        </div>
+      </div>
+    </div>
+
+    <div class="vs-card">
+      <div class="vs-head">對比 2：「改東西」—— MODIFY（改欄位規格） vs UPDATE（改某人資料）</div>
+      <div class="vs-grid">
+        <div class="side side-ddl">
+          <span class="tag tag-ddl">DDL：改表格結構</span><br>
+          <strong><code>ALTER TABLE ... MODIFY</code></strong>＝改欄位的<strong>類型或長度</strong><br>
+          <span class="sql">ALTER TABLE STUDENT MODIFY SNAME VARCHAR(50);</span>
+          👉 效果：姓名欄由最多 20 字擴大到 50 字
+        </div>
+        <div class="side side-dml">
+          <span class="tag tag-dml">DML：改裡面資料</span><br>
+          <strong><code>UPDATE ... SET ... WHERE</code></strong>＝改某筆記錄的<strong>數值</strong><br>
+          <span class="sql">UPDATE STUDENT SET SCORE = 65 WHERE SID = 'S03';</span>
+          👉 效果：把 S03 的分數改成 65（別忘 WHERE！）
+        </div>
+      </div>
+    </div>
+
+    <div class="vs-card">
+      <div class="vs-head">對比 3：「刪東西」—— DROP TABLE（炸掉整張表） vs DELETE（只刪記錄）</div>
+      <div class="vs-grid">
+        <div class="side side-ddl">
+          <span class="tag tag-ddl">DDL：改表格結構</span><br>
+          <strong><code>DROP TABLE</code></strong>＝把<strong>整張表連結構帶資料徹底刪光</strong><br>
+          <span class="sql">DROP TABLE STUDENT;</span>
+          👉 效果：<code>STUDENT</code> 這張表從數據庫完全消失！
+        </div>
+        <div class="side side-dml">
+          <span class="tag tag-dml">DML：改裡面資料</span><br>
+          <strong><code>DELETE FROM ... WHERE</code></strong>＝只刪符合條件的<strong>橫列</strong><br>
+          <span class="sql">DELETE FROM STUDENT WHERE SID = 'S03';</span>
+          👉 效果：只刪掉 S03 那一行，空表結構還在！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: QUERY & JOIN COMPARISON -->
+  <div id="p1" class="hidden">
+    <table>
+      <thead>
+        <tr><th>對比組別</th><th>寫法 A</th><th>寫法 B</th><th>一句話區別（必背！）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>篩選條件</strong></td>
+          <td><code>WHERE SCORE &gt; 60</code></td>
+          <td><code>HAVING AVG(SCORE) &gt; 80</code></td>
+          <td><strong>WHERE</strong> 篩原始單筆（禁寫 COUNT/AVG）；<strong>HAVING</strong> 放 GROUP BY 後專篩統計值！</td>
+        </tr>
+        <tr>
+          <td><strong>計數函數</strong></td>
+          <td><code>COUNT(*)</code></td>
+          <td><code>COUNT(SCORE)</code></td>
+          <td><code>COUNT(*)</code> 連 <code>NULL</code> 列都算；<code>COUNT(欄位)</code> <strong>自動跳過 NULL</strong>！</td>
+        </tr>
+        <tr>
+          <td><strong>多表連接</strong></td>
+          <td><code>INNER JOIN</code></td>
+          <td><code>LEFT JOIN ... WHERE 右表 IS NULL</code></td>
+          <td><code>INNER JOIN</code> 只留配對成功者；<code>LEFT JOIN + IS NULL</code> 專找<strong>「從未借書／沒記錄者」</strong>！</td>
+        </tr>
+        <tr>
+          <td><strong>找最高分</strong></td>
+          <td><code>WHERE SCORE = (SELECT MAX(SCORE) ...)</code></td>
+          <td><code>ORDER BY SCORE DESC LIMIT 1</code></td>
+          <td><strong>子查詢配 MAX</strong> 能列出所有並列第一名（滿分首選）；<code>LIMIT 1</code> 會漏並列者！</td>
+        </tr>
+        <tr>
+          <td><strong>合併結果</strong></td>
+          <td><code>UNION</code></td>
+          <td><code>UNION ALL</code></td>
+          <td><code>UNION</code> 自動去重；<code>UNION ALL</code> 保留所有重複記錄！</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function sw(i, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('p0').classList.toggle('hidden', i !== 0);
+    document.getElementById('p1').classList.toggle('hidden', i !== 1);
+  }
+</script>
+</body>
+</html>

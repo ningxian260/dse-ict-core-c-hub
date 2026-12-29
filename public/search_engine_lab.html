@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>網上搜尋器三大運作步驟互動圖解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --c1: #f59e0b;
+    --c2: #3b82f6;
+    --c3: #10b981;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0; }
+  .play-btn {
+    border: none;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .play-btn:hover { background: #1e293b; }
+
+  /* Stepper */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+  .step-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .step-card:hover { border-color: #94a3b8; }
+  .step-card.active-1 { border-color: var(--c1); background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
+  .step-card.active-2 { border-color: var(--c2); background: #eff6ff; box-shadow: 0 0 0 3px rgba(59,130,246,0.16); }
+  .step-card.active-3 { border-color: var(--c3); background: #ecfdf5; box-shadow: 0 0 0 3px rgba(16,185,129,0.16); }
+  .step-num { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .step-name { font-size: 14.5px; font-weight: 800; margin: 3px 0; }
+  .step-sub { font-size: 12px; color: var(--muted); }
+
+  /* Visual Stage */
+  .stage {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    min-height: 250px;
+    margin-bottom: 12px;
+  }
+  .analogy {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    color: #713f12;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+  .trap {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+
+  /* Step 1 Graph */
+  .crawl-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .web-node {
+    width: 148px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    transition: all 0.35s;
+  }
+  .web-node.visited {
+    border-color: var(--c1);
+    background: #fffbeb;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(245,158,11,0.18);
+  }
+  .arrow { font-size: 20px; font-weight: 800; color: #94a3b8; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    margin-top: 5px;
+  }
+  .web-node.visited .badge { background: #f59e0b; color: #fff; }
+
+  /* Step 2 Index Table */
+  .idx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .idx-table th, .idx-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .idx-table th { background: #dbeafe; color: #1e3a8a; }
+  .kw-chip {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  /* Step 3 Search Demo */
+  .search-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .kw-btn {
+    border: 1px solid #6ee7b7;
+    background: #ecfdf5;
+    color: #065f46;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kw-btn.active { background: #10b981; color: #fff; border-color: #10b981; }
+  .res-item {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #10b981;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .res-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 class="title">🔎 網上搜尋器（Search Engine）三大運作步驟</h1>
+    <button class="play-btn" onclick="autoPlay()">▶ 一鍵演示 1 → 2 → 3 全流程</button>
+  </div>
+
+  <div class="steps">
+    <div id="sc-1" class="step-card active-1" onclick="showStep(1)">
+      <div class="step-num">Step 1 · 收集網頁</div>
+      <div class="step-name">🕷️ 網頁爬蟲（Crawling）</div>
+      <div class="step-sub">Web Crawler / Spider</div>
+    </div>
+    <div id="sc-2" class="step-card" onclick="showStep(2)">
+      <div class="step-num">Step 2 · 整理建檔</div>
+      <div class="step-name">🗂️ 建立索引（Indexing）</div>
+      <div class="step-sub">Index Database 索引庫</div>
+    </div>
+    <div id="sc-3" class="step-card" onclick="showStep(3)">
+      <div class="step-num">Step 3 · 查表排序</div>
+      <div class="step-name">🏆 搜尋與排名（Ranking）</div>
+      <div class="step-sub">Searching & Ranking</div>
+    </div>
+  </div>
+
+  <div id="stage" class="stage"></div>
+</div>
+
+<script>
+  let timer = null;
+  let activeKw = 'DSE ICT';
+
+  function showStep(n) {
+    [1,2,3].forEach(i => {
+      const el = document.getElementById('sc-' + i);
+      el.className = 'step-card' + (i === n ? ' active-' + i : '');
+    });
+
+    const stage = document.getElementById('stage');
+    if (n === 1) {
+      stage.innerHTML = `
+        <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;">第一步：🕷️ 網頁爬蟲（Web Crawler / Spider）沿著超連結自動爬行</div>
+        <div class="crawl-grid">
+          <div id="wn-1" class="web-node">
+            <div style="font-weight:800;">📄 網頁 A（教育局）</div>
+            <div style="color:#64748b;margin-top:3px;">含超連結 → 網頁 B</div>
+            <span class="badge">等待抓取</span>
+          </div>
+          <div class="arrow">➜</div>
+          <div id="wn-2" class="web-node">
+            <div style="font-weight:800;">📄 網頁 B（ICT 筆記網）</div>
+            <div style="color:#64748b;margin-top:3px;">含超連結 → 網頁 C</div>
+            <span class="badge">等待抓取</span>
+          </div>
+          <div class="arrow">➜</div>
+          <div id="wn-3" class="web-node">
+            <div style="font-weight:800;">📄 網頁 C（歷屆試題）</div>
+            <div style="color:#64748b;margin-top:3px;">定期重訪檢查更新</div>
+            <span class="badge">等待抓取</span>
+          </div>
+        </div>
+        <div class="analogy">
+          📚 <strong>圖書館比喻：</strong>爬蟲就像 24 小時不休息的<strong>「圖書採購員」</strong>，順著每本書裡的參考書目（超連結），不斷把全互聯網的新網頁和更新內容收集回來。
+        </div>
+      `;
+      // Animate crawling A -> B -> C
+      [1,2,3].forEach((idx, i) => {
+        setTimeout(() => {
+          const node = document.getElementById('wn-' + idx);
+          if (node) {
+            node.classList.add('visited');
+            node.querySelector('.badge').textContent = '🕷️ 已抓取內容！';
+          }
+        }, 250 + i * 450);
+      });
+    } else if (n === 2) {
+      stage.innerHTML = `
+        <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;">第二步：🗂️ 建立索引（Indexing）—— 提取關鍵字，存入「索引資料庫」</div>
+        <table class="idx-table">
+          <thead>
+            <tr>
+              <th>提取出的關鍵字（Keyword）</th>
+              <th>對應網頁清單（存在 Index Database）</th>
+              <th>備註（供日後排名參考）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="kw-chip">DSE ICT</span></td>
+              <td>網頁 A、網頁 B、網頁 C</td>
+              <td>網頁 A 反向連結最多（權威高）</td>
+            </tr>
+            <tr>
+              <td><span class="kw-chip">NAT 轉換</span></td>
+              <td>網頁 B（昨日更新）</td>
+              <td>關鍵字出現於標題，相關度極高</td>
+            </tr>
+            <tr>
+              <td><span class="kw-chip">網頁爬蟲</span></td>
+              <td>網頁 B、網頁 C</td>
+              <td>網頁 B 內容較新</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="analogy">
+          📚 <strong>圖書館比喻：</strong>建立索引就像<strong>「圖書編目員」</strong>，把採購員帶回來的幾億個網頁拆解出關鍵字，做成整齊的<strong>「目錄卡片櫃（Index Database）」</strong>，之後查資料只要幾毫秒！
+        </div>
+      `;
+    } else if (n === 3) {
+      renderStep3();
+    }
+  }
+
+  function renderStep3() {
+    const data = {
+      'DSE ICT': [
+        { rank: '🥇 第 1 名', title: '網頁 A：香港教育局 DSE ICT 最新考綱', why: '反向連結極多（權威性最高）＋ 標題完全匹配' },
+        { rank: '🥈 第 2 名', title: '網頁 B：DSE ICT 5** 互動筆記網', why: '關鍵字相關度高 ＋ 昨日剛更新（新鮮度高）' },
+        { rank: '🥉 第 3 名', title: '網頁 C：2018 年舊版練習題', why: '更新日期較舊，權威性較低，排在後面' }
+      ],
+      'NAT 轉換': [
+        { rank: '🥇 第 1 名', title: '網頁 B：NAT 網絡位址轉換動畫詳解', why: '標題精準包含「NAT 轉換」＋ 昨日更新' }
+      ]
+    };
+    const list = data[activeKw] || [];
+    document.getElementById('stage').innerHTML = `
+      <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;">第三步：🏆 搜尋與排名（Searching & Ranking）—— 毫秒級查「索引庫」並排序</div>
+      <div class="search-bar">
+        <span style="font-size:13px;font-weight:700;">點選模擬用戶搜尋：</span>
+        <button class="kw-btn ${activeKw==='DSE ICT'?'active':''}" onclick="setKw('DSE ICT')">🔍 搜尋「DSE ICT」</button>
+        <button class="kw-btn ${activeKw==='NAT 轉換'?'active':''}" onclick="setKw('NAT 轉換')">🔍 搜尋「NAT 轉換」</button>
+      </div>
+      <div>
+        ${list.map(r => `
+          <div class="res-item">
+            <strong>${r.rank}｜${r.title}</strong>
+            <div class="res-meta">📊 演算法排名依據：${r.why}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="trap">
+        ⚠️ <strong>DSE 必考大陷阱：</strong>用戶按下搜尋鍵時，搜尋器<strong>並不是</strong>即時去掃描整個互聯網，而是直接查詢早己建好的<strong>「索引資料庫（Index Database）」</strong>，所以才能在 0.1 秒內顯示結果！
+      </div>
+    `;
+  }
+
+  function setKw(k) {
+    activeKw = k;
+    renderStep3();
+  }
+
+  function autoPlay() {
+    if (timer) clearTimeout(timer);
+    showStep(1);
+    timer = setTimeout(() => {
+      showStep(2);
+      timer = setTimeout(() => {
+        showStep(3);
+      }, 2200);
+    }, 2200);
+  }
+
+  showStep(1);
+</script>
+</body>
+</html>

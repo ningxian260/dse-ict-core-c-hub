@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="IP 概念切換">
+        <button id="tab-nat" onclick="setTab('nat')" class="px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors">
+          ① 公用 vs 私人 + NAT 動畫
+        </button>
+        <button id="tab-dhcp" onclick="setTab('dhcp')" class="px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors">
+          ② 靜態 vs 動態 + DHCP 模擬
+        </button>
+        <button id="tab-grid" onclick="setTab('grid')" class="px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors">
+          ③ 四種組合一眼分清
+        </button>
+      </div>
+      <span id="hint-pill" class="text-xs text-[var(--muted-foreground)]">大樓門牌（公用）vs 房號（私人）</span>
+    </div>
+
+    <!-- Main visual stage -->
+    <div id="stage" class="w-full overflow-x-auto"></div>
+
+    <!-- Bottom explanation strip -->
+    <div id="bottom-note" class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--foreground)] flex flex-wrap items-center justify-between gap-2"></div>
+  </div>
+
+  <script>
+    let activeTab = 'nat';
+    let animId = null;
+    let phase = 0; // 0..1 loop for NAT packet
+    let dhcpIp = 15;
+    let dhcpLeaseCount = 1;
+
+    function setTab(tab) {
+      activeTab = tab;
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      ['nat', 'dhcp', 'grid'].forEach(t => {
+        const b = document.getElementById('tab-' + t);
+        if (t === tab) {
+          b.className = 'px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        } else {
+          b.className = 'px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors';
+        }
+      });
+
+      if (tab === 'nat') {
+        document.getElementById('hint-pill').textContent = '大樓門牌（公用 IP）vs 室內房號（私人 IP）';
+        renderNat();
+        runNatAnim();
+      } else if (tab === 'dhcp') {
+        document.getElementById('hint-pill').textContent = '固定店舖門牌（靜態）vs 酒店臨時房卡（動態）';
+        renderDhcp();
+      } else {
+        document.getElementById('hint-pill').textContent = '「公用/私人」與「靜態/動態」是兩把不同的尺！';
+        renderGrid();
+      }
+    }
+
+    function renderNat() {
+      document.getElementById('stage').innerHTML = `
+        <svg viewBox="0 0 740 225" class="w-full min-w-[580px] h-auto block select-none">
+          <!-- Private LAN zone -->
+          <rect x="8" y="10" width="248" height="205" rx="12" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="132" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">🏠 家裡／學校內網（LAN：私人 IP）</text>
+          <text x="132" y="46" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">（相當於大樓內部的房間號）</text>
+
+          <rect x="24" y="58" width="216" height="44" rx="8" fill="var(--background)" stroke="var(--primary)" stroke-width="1.6"/>
+          <text x="132" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">📱 你的手機（192.168.1.2）</text>
+          <text x="132" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">寄出查詢 Google 請求</text>
+
+          <rect x="24" y="112" width="216" height="40" rx="8" fill="var(--background)" stroke="var(--card-border)"/>
+          <text x="132" y="137" text-anchor="middle" font-size="12" fill="var(--foreground)">💻 爸爸電腦（192.168.1.3）</text>
+
+          <rect x="24" y="162" width="216" height="40" rx="8" fill="var(--background)" stroke="var(--card-border)"/>
+          <text x="132" y="187" text-anchor="middle" font-size="12" fill="var(--foreground)">📺 智能電視（192.168.1.4）</text>
+
+          <!-- Connection lines -->
+          <line x1="240" y1="80" x2="310" y2="108" stroke="var(--primary)" stroke-width="2.5"/>
+          <line x1="240" y1="132" x2="310" y2="120" stroke="var(--card-border)" stroke-width="1.6"/>
+          <line x1="240" y1="182" x2="310" y2="136" stroke="var(--card-border)" stroke-width="1.6"/>
+          <line x1="478" y1="115" x2="565" y2="115" stroke="var(--success)" stroke-width="3"/>
+
+          <!-- Router + NAT -->
+          <rect x="310" y="42" width="168" height="148" rx="12" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="394" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--warning)">🛂 路由器（NAT 收發室）</text>
+          <text x="394" y="86" text-anchor="middle" font-size="12" fill="var(--foreground)">對外唯一公用 IP：</text>
+          <rect x="326" y="94" width="136" height="24" rx="5" fill="var(--background)" stroke="var(--success)"/>
+          <text x="394" y="111" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="var(--success)">203.198.10.5</text>
+          <text x="394" y="138" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">NAT 翻譯登記簿：</text>
+          <text x="394" y="156" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)">192.168.1.2 ⇄ :5001</text>
+          <text x="394" y="176" text-anchor="middle" font-size="12" fill="var(--success)" font-weight="600">隱藏內網＋省 IPv4！</text>
+
+          <!-- Internet / Google -->
+          <rect x="565" y="54" width="165" height="122" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="647" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">🌐 互聯網（WAN）</text>
+          <text x="647" y="106" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Google 伺服器只看得到：</text>
+          <text x="647" y="128" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="var(--success)">203.198.10.5</text>
+          <text x="647" y="154" text-anchor="middle" font-size="12" fill="var(--error)">看不到 192.168.1.2！</text>
+
+          <!-- Animated Packet + Dynamic Label -->
+          <g id="nat-pkt">
+            <rect x="242" y="12" width="138" height="22" rx="11" fill="var(--primary)"/>
+            <text id="nat-pkt-txt" x="311" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-foreground)">來源 192.168.1.2</text>
+          </g>
+          <circle id="nat-dot" cx="240" cy="80" r="6" fill="var(--primary)"/>
+        </svg>
+      `;
+      document.getElementById('bottom-note').innerHTML = `
+        <span>💡 <strong>看上方移動的數據包：</strong>出路由器前貼的是<strong>私人房號（192.168.1.2）</strong>，經過路由器 NAT 瞬間換貼成<strong>公用門牌（203.198.10.5）</strong>才寄上互聯網！</span>
+      `;
+    }
+
+    function lerp(a, b, p) { return a + (b - a) * p; }
+
+    function runNatAnim() {
+      function tick() {
+        if (activeTab !== 'nat') return;
+        phase = (phase + 0.0055) % 1;
+        const dot = document.getElementById('nat-dot');
+        const txt = document.getElementById('nat-pkt-txt');
+        const grp = document.getElementById('nat-pkt');
+        if (dot && txt && grp) {
+          let x, y, label;
+          if (phase < 0.25) {
+            const p = phase / 0.25;
+            x = lerp(240, 310, p); y = lerp(80, 108, p);
+            label = '發：192.168.1.2';
+          } else if (phase < 0.5) {
+            const p = (phase - 0.25) / 0.25;
+            x = lerp(478, 565, p); y = 115;
+            label = 'NAT 換：203.198.10.5';
+          } else if (phase < 0.75) {
+            const p = (phase - 0.5) / 0.25;
+            x = lerp(565, 478, p); y = 115;
+            label = '回：203.198.10.5';
+          } else {
+            const p = (phase - 0.75) / 0.25;
+            x = lerp(310, 240, p); y = lerp(108, 80, p);
+            label = '轉回：192.168.1.2';
+          }
+          dot.setAttribute('cx', x);
+          dot.setAttribute('cy', y);
+          txt.textContent = label;
+          const bx = Math.max(10, Math.min(590, x - 69));
+          grp.setAttribute('transform', `translate(${bx - 242}, ${Math.max(4, y - 34) - 12})`);
+        }
+        animId = requestAnimationFrame(tick);
+      }
+      animId = requestAnimationFrame(tick);
+    }
+
+    function renewDhcp() {
+      const pool = [15, 28, 42, 67, 89, 104, 132];
+      dhcpLeaseCount++;
+      dhcpIp = pool[dhcpLeaseCount % pool.length];
+      renderDhcp();
+    }
+
+    function renderDhcp() {
+      document.getElementById('stage').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <!-- Static IP -->
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[var(--primary)]">🏛️ 靜態 IP（Static IP）</span>
+              <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--card-border)]">永遠固定不變</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">學校官網伺服器（www.school.edu.hk）</div>
+              <div class="font-mono font-bold text-sm mt-1 text-[var(--success)]">203.198.88.10（永久不變）</div>
+            </div>
+            <div class="text-[var(--muted-foreground)] leading-relaxed">
+              <strong>比喻：</strong>實體餐廳的固定地址。DNS 電話簿永久指向這個 IP；若天天變動，所有人會找不到網站！
+            </div>
+          </div>
+
+          <!-- Dynamic IP + DHCP -->
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--primary)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[var(--primary)]">🏨 動態 IP（Dynamic IP）</span>
+              <button onclick="renewDhcp()" class="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">🔄 模擬重連 Wi-Fi</button>
+            </div>
+            <div class="p-2.5 rounded-md bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">你的手機（第 ${dhcpLeaseCount} 次由 DHCP 自動派發）</div>
+              <div class="font-mono font-bold text-sm mt-1 text-[var(--warning)]">192.168.1.${dhcpIp}（臨時租用）</div>
+            </div>
+            <div class="text-[var(--muted-foreground)] leading-relaxed">
+              <strong>比喻：</strong>住酒店前台（<strong>DHCP 伺服器</strong>）發臨時房卡。斷線即回收給別人用，省 IP 又免手動設定！
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('bottom-note').innerHTML = `
+        <span>👆 試著多點幾次「<strong>🔄 模擬重連 Wi-Fi</strong>」：你手機的動態 IP 會自動換號，但左邊網頁伺服器的靜態 IP 永遠固定不變！</span>
+      `;
+    }
+
+    function renderGrid() {
+      document.getElementById('stage').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+            <div class="font-bold text-[var(--primary)]">① 公用 IP ＋ 靜態 IP</div>
+            <div class="font-mono text-[var(--muted-foreground)] mt-0.5">例：203.198.88.10</div>
+            <div class="mt-1"><strong>用途：</strong>學校／公司<strong>網頁伺服器、電郵伺服器</strong>（全球都要連得上，且固定不變方便 DNS 指向）。</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+            <div class="font-bold text-[var(--primary)]">② 公用 IP ＋ 動態 IP</div>
+            <div class="font-mono text-[var(--muted-foreground)] mt-0.5">例：香港寬頻派給你家路由器的 WAN IP</div>
+            <div class="mt-1"><strong>用途：</strong>一般<strong>家庭寬頻出口</strong>（每次重啟光貓可能換新公用 IP，ISP 省資源又便宜）。</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+            <div class="font-bold text-[var(--success)]">③ 私人 IP ＋ 動態 IP（最常見！）</div>
+            <div class="font-mono text-[var(--muted-foreground)] mt-0.5">例：192.168.1.15（DHCP 自動派發）</div>
+            <div class="mt-1"><strong>用途：</strong>家裡／學校連 Wi-Fi 的<strong>手機、平板、電腦</strong>（開機自動拿號，不用手動設定）。</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+            <div class="font-bold text-[var(--success)]">④ 私人 IP ＋ 靜態 IP</div>
+            <div class="font-mono text-[var(--muted-foreground)] mt-0.5">例：192.168.1.200（固定內網號）</div>
+            <div class="mt-1"><strong>用途：</strong>辦公室<strong>內網共用打印機、NAS 伺服器</strong>（只需內網存取，但位址固定才不會失聯）。</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('bottom-note').innerHTML = `
+        <span>🎯 <strong>DSE 5** 關鍵頓悟：</strong>「公用／私人」問的是<strong>活動範圍（全球 vs 內網）</strong>；「靜態／動態」問的是<strong>會不會變（固定 vs 臨時）</strong>，兩者可以自由配對！</span>
+      `;
+    }
+
+    setTab('nat');
+  </script>
+</body>
+</html>

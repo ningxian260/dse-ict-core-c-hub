@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE ICT 必修 A・B・C ＋ 選修 B 5** 完整溫習站</title>
+  <meta name="description" content="HKDSE ICT 新制（2025+）必修部分單元 C 互聯網及其應用完整互動溫習網站：14 課精講筆記、六大網絡部件實時模擬、翻卡背誦與實戰測驗。" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--background, #f8f7f4);
+      color: var(--foreground, #1c1d21);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--link, #0f62fe); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--secondary, rgba(127, 127, 127, 0.12));
+      color: var(--code-foreground, var(--foreground, #1c1d21));
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      background: transparent !important;
+      color: #f8fafc !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      font-size: 13px !important;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 292px;
+      flex-shrink: 0;
+      background: var(--sidebar, var(--card, #ffffff));
+      border-right: 1px solid var(--border, rgba(0, 0, 0, 0.09));
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.24s ease;
+    }
+
+    .brand-header {
+      padding: 20px 18px 14px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+    }
+
+    .brand-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary, #0d6e6e);
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground, #616570);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--secondary, rgba(127, 127, 127, 0.16));
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary, #0d6e6e);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    
+    /* Cloud Sync Auth Bar */
+    .auth-box {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      font-size: 12.5px;
+    }
+    .auth-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .auth-user {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--foreground, #1c1d21);
+    }
+    .auth-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--primary, #0d6e6e);
+      background: var(--card, #ffffff);
+      color: var(--primary, #0d6e6e);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .auth-btn:hover {
+      background: var(--primary, #0d6e6e);
+      color: var(--primary-foreground, #ffffff);
+    }
+    .auth-btn-sm {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+      background: var(--card, #ffffff);
+      color: var(--muted-foreground, #555);
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .sync-banner {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground, #616570);
+    }
+    .sync-banner.error {
+      color: var(--error, #c9372c);
+    }
+
+    /* Mode Switcher */
+    .mode-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      background: var(--card, #ffffff);
+      color: var(--foreground, #1c1d21);
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--primary, #0d6e6e);
+    }
+
+    .mode-btn.active {
+      background: var(--primary, #0d6e6e);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #0d6e6e);
+    }
+
+    .badge-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .mode-btn:not(.active) .badge-count {
+      background: var(--secondary, rgba(127, 127, 127, 0.14));
+      color: var(--muted-foreground, #555);
+    }
+
+    
+    /* Part Switcher (Core A / B / C) */
+    .part-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 14px 4px;
+    }
+    .part-pill {
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      background: var(--background, #f8f7f4);
+      color: var(--foreground, #1c1d21);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .part-pill:hover { border-color: var(--primary, #0d6e6e); }
+    .part-pill.active {
+      background: var(--primary, #0d6e6e);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #0d6e6e);
+    }
+
+    /* Search */
+    .search-box {
+      padding: 10px 14px 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      background: var(--background, #f8f7f4);
+      color: var(--foreground, #1c1d21);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary, #0d6e6e);
+    }
+
+    /* Chapter Tree */
+    .chapter-list {
+      padding: 8px 10px 24px;
+      flex: 1;
+    }
+
+    .unit-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground, #6b707c);
+      padding: 12px 10px 4px;
+      text-transform: uppercase;
+    }
+
+    .chapter-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 2px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--foreground, #1c1d21);
+      font-size: 13px;
+      line-height: 1.4;
+      transition: background 0.14s ease;
+    }
+
+    .chapter-item:hover {
+      background: var(--secondary, rgba(127, 127, 127, 0.1));
+    }
+
+    .chapter-item.active {
+      background: var(--secondary, rgba(13, 110, 110, 0.12));
+      font-weight: 600;
+      color: var(--primary, #0d6e6e);
+    }
+
+    .chapter-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    .chapter-done-dot {
+      margin-left: auto;
+      font-size: 12px;
+      flex-shrink: 0;
+      color: var(--success, #16803c);
+    }
+
+    /* Main Content */
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--card, #ffffff);
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .menu-toggle {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+      background: var(--background, #f8f7f4);
+      color: var(--foreground, #1c1d21);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      z-index: 35;
+    }
+
+    .content-inner {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    /* Editorial Chapter Header */
+    .lesson-header {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+    }
+
+    .lesson-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .unit-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary, #0d6e6e);
+      letter-spacing: 0.03em;
+    }
+
+    .mastery-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
+      background: var(--card, #ffffff);
+      color: var(--foreground, #1c1d21);
+      transition: all 0.16s ease;
+    }
+
+    .mastery-btn.done {
+      background: var(--success, #16803c);
+      color: #ffffff;
+      border-color: var(--success, #16803c);
+    }
+
+    h1.lesson-title {
+      font-size: 26px;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .goal-box {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      border-left: 4px solid var(--primary, #0d6e6e);
+      font-size: 14px;
+    }
+
+    /* Section Headings */
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .card-panel {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.09));
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .bullet-list {
+      margin: 6px 0 12px;
+      padding-left: 26px;
+    }
+
+    .bullet-list li {
+      margin-bottom: 9px;
+      line-height: 1.75;
+    }
+
+    .bullet-list ul, .bullet-list ol {
+      margin-top: 6px;
+      margin-left: 8px;
+      padding-left: 18px;
+      border-left: 2.5px solid #cbd5e1;
+    }
+
+    .card-panel h3 {
+      margin: 18px 0 10px;
+      padding: 7px 12px;
+      background: #eff6ff;
+      color: #1d4ed8 !important;
+      border-left: 4px solid #2563eb !important;
+      border-radius: 0 8px 8px 0;
+      font-size: 15.5px;
+    }
+
+    .card-panel h4 {
+      margin: 12px 0 6px 10px;
+      padding-left: 8px;
+      color: #6d28d9 !important;
+      border-left: 3px solid #8b5cf6;
+      font-size: 14px;
+    }
+
+    .card-panel > p {
+      padding-left: 10px;
+    }
+
+    /* Responsive Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: var(--card, #ffffff);
+    }
+
+    table.dse-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 560px;
+    }
+
+    table.dse-table th {
+      text-align: left;
+      padding: 11px 13px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-bottom: 2px solid #bfdbfe;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.dse-table td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.07));
+      vertical-align: top;
+    }
+
+    table.dse-table tr:nth-child(even) td { background: #f8fafc; }
+    table.dse-table tr:last-child td { border-bottom: none; }
+
+    /* Callouts: Trap & Chant */
+    .trap-box {
+      padding: 13px 18px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 5px solid #ea580c;
+      color: #7c2d12;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .chant-box {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 5px solid #059669;
+      color: #064e3b;
+      margin: 14px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    /* Worked Examples with Revealable Marking Scheme */
+    .example-card {
+      background: var(--card, #ffffff);
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #4f46e5;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .example-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-left: 4px;
+      line-height: 1.7;
+    }
+
+    .reveal-btn {
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #4f46e5;
+      background: #eef2ff;
+      color: #3730a3;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .ms-answer {
+      margin-top: 12px;
+      margin-left: 10px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #16a34a;
+      color: #14532d;
+      font-size: 14px;
+      line-height: 1.7;
+      display: none;
+    }
+
+    .ms-answer.open { display: block; }
+
+    /* Code Block */
+    pre.code-block {
+      background: var(--background, #f3f2ee);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 12px 0;
+    }
+
+    /* Interactive Lab Panel (C1.3, C1.5, C5.1) */
+    .lab-panel {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 18px 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+    }
+
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lab-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+      background: var(--background, #f8f7f4);
+      color: var(--foreground, #1c1d21);
+    }
+
+    .lab-tab.active {
+      background: var(--primary, #0d6e6e);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #0d6e6e);
+    }
+
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .hw-card {
+      background: var(--background, #f8f7f4);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hw-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hw-name { font-weight: 700; font-size: 14.5px; }
+    .hw-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      color: var(--muted-foreground, #555);
+    }
+
+    .hw-svg-box {
+      height: 82px;
+      border-radius: 8px;
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hw-detail { font-size: 13px; color: var(--foreground, #1c1d21); }
+    .hw-muted { font-size: 12.5px; color: var(--muted-foreground, #5b606b); }
+
+    /* Interactive Calculator & IP Checker */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground, #5b606b);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
+      background: var(--background, #f8f7f4);
+      color: var(--foreground, #1c1d21);
+      font-size: 14px;
+    }
+
+    .calc-result {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--background, #f8f7f4);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      font-size: 14px;
+    }
+
+    /* Footer Nav */
+    .lesson-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+    }
+
+    .nav-step-btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+      background: var(--card, #ffffff);
+      color: var(--foreground, #1c1d21);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .nav-step-btn:hover { border-color: var(--primary, #0d6e6e); }
+
+    /* Flashcards Mode */
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .fc-stage {
+      perspective: 1000px;
+      margin: 12px 0 18px;
+    }
+
+    .fc-card {
+      min-height: 270px;
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      border-radius: 16px;
+      padding: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .fc-card:hover { border-color: var(--primary, #0d6e6e); }
+
+    .fc-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary, #0d6e6e);
+    }
+
+    .fc-body {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 18px 0;
+    }
+
+    .fc-answer-body {
+      font-size: 15.5px;
+      font-weight: 500;
+      line-height: 1.7;
+      margin: 14px 0;
+    }
+
+    .fc-hint {
+      font-size: 12.5px;
+      color: var(--muted-foreground, #6b707c);
+    }
+
+    .fc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--primary, #0d6e6e);
+      background: var(--primary, #0d6e6e);
+      color: var(--primary-foreground, #ffffff);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.16));
+      background: var(--card, #ffffff);
+      color: var(--foreground, #1c1d21);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-success {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--success, #16803c);
+      background: var(--success, #16803c);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Quiz Mode */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      margin-bottom: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+      background: var(--card, #ffffff);
+      color: var(--foreground, #1c1d21);
+      font-size: 14.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--primary, #0d6e6e);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--success, #16803c);
+      background: rgba(22, 128, 60, 0.1);
+      font-weight: 600;
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--error, #c9372c);
+      background: rgba(201, 55, 44, 0.1);
+    }
+
+    .quiz-explain {
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--background, #f8f7f4);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      font-size: 14px;
+    }
+
+    /* SVG Inspector */
+    .svg-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .svg-node:hover { opacity: 0.88; }
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      font-size: 13px;
+    }
+    .inspector-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--background, #f8f7f4);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+    }
+    .inspector-title {
+      font-size: 12px;
+      color: var(--muted-foreground, #616570);
+      margin-bottom: 4px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 860px) {
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.14);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .content-inner { padding: 18px 16px 48px; }
+      h1.lesson-title { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="backdrop" class="backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="課程導覽">
+      <div class="brand-header">
+        <div class="brand-eyebrow">HKDSE ICT 新制 2025+</div>
+        <h2 class="brand-title">必修 A・B・C ＋ 選修 B</h2>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>全單元溫習進度</span>
+            <span id="progress-label">0 / 14 課</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="auth-box" class="auth-box">
+        <button id="google-signin-btn" class="auth-btn" onclick="handleGoogleSignIn()">Sign in with Google 雲端同步</button>
+        <div id="sync-status" class="sync-banner">未登入（儲存進度、翻卡或錯題時提示登入）</div>
+      </div>
+
+      <nav class="mode-nav" aria-label="學習模式">
+        <button id="tab-notes" class="mode-btn active" onclick="switchMode('notes')">📖 筆記 (70)</button>
+        <button id="tab-excel30" class="mode-btn" onclick="switchMode('excel30')">📊 試算表30題</button>
+        <button id="tab-flashcards" class="mode-btn" onclick="switchMode('flashcards')">🃏 翻卡</button>
+        <button id="tab-quiz" class="mode-btn" onclick="switchMode('quiz')">🧪 測驗</button>
+        <button id="tab-mistakes" class="mode-btn" style="grid-column: span 2;" onclick="switchMode('mistakes')">
+          📕 雲端自動錯題本 <span id="mistake-badge" class="badge-count">0</span>
+        </button>
+      </nav>
+
+      <div class="part-switcher" role="tablist" aria-label="選擇單元">
+        <button id="part-ALL" class="part-pill active" onclick="setPartFilter('ALL')">全部 (83)</button>
+        <button id="part-A" class="part-pill" onclick="setPartFilter('A')">必修一 A</button>
+        <button id="part-B" class="part-pill" onclick="setPartFilter('B')">必修二 B</button>
+        <button id="part-C" class="part-pill" onclick="setPartFilter('C')">必修三 C</button>
+        <button id="part-EA" class="part-pill" onclick="setPartFilter('EA')">⭐ 選修 A：數據庫</button>
+        <button id="part-EB" class="part-pill" onclick="setPartFilter('EB')">選修 B：網絡</button>
+      </div>
+
+      <div class="search-box">
+        <input id="search-input" class="search-input" type="search" placeholder="搜尋概念（如 Switch、DNS、2FA…）" oninput="renderSidebar()" />
+      </div>
+
+      <div id="chapter-list" class="chapter-list"></div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="mobile-topbar">
+        <button class="menu-toggle" onclick="toggleSidebar(true)">☰ 目錄與模式</button>
+        <span style="font-weight:700;font-size:14px;">DSE ICT 5** 溫習站</span>
+        <span id="mobile-progress" style="font-size:12px;color:var(--muted-foreground,#616570);">0/14</span>
+      </header>
+
+      <main id="main-content" class="content-inner"></main>
+    </div>
+  </div>
+
+  <script src="/data-core-a.js"></script>
+  <script src="/data-core-b.js"></script>
+  <script src="/diagrams.js"></script>
+  <script src="/curriculum-full.js"></script>
+  <script src="/data-edb-gaps.js"></script>
+  <script src="/data-elective-a.js?v=ea3-v2"></script>
+  <script src="/excel30-data.js"></script>
+  <script>
+    // =========================================================================
+    // 1. SIX CORE HARDWARE DEVICES DATA (FOR C1.3 VISUAL LAB)
+    // =========================================================================
+    const HW_DEVICES = {
+      nic: {
+        name: '1. 網絡介面卡（NIC）',
+        badge: 'L2・唯一 MAC',
+        look: '桌上電腦機箱背後插網線的方形孔（RJ-45）；手機與手提電腦內置微型 Wi-Fi 晶片。',
+        analogy: '裝置的「上網門票＋永久身分證」，沒有它完全無法連網。',
+        dse: '連接裝置至網絡的硬件介面；封裝訊框（Frames）；出廠燒錄全球唯一 48-bit MAC 位址。',
+        links: [
+          { label: '有線 PCI 網卡實拍', url: 'https://commons.wikimedia.org/wiki/File:Ethernet_network_card_05-01-0248-02-5006.jpg' },
+          { label: '無線 Wi-Fi 網卡介紹', url: 'https://en.wikipedia.org/wiki/Wireless_network_interface_controller' }
+        ],
+        svg: `<svg width="120" height="62" viewBox="0 0 120 62"><rect x="16" y="10" width="84" height="40" rx="5" fill="#1d7a46" opacity="0.2" stroke="#1d7a46" stroke-width="1.6"/><rect x="10" y="6" width="8" height="48" rx="2" fill="var(--muted-foreground,#666)"/><rect x="14" y="21" width="16" height="18" rx="2" fill="var(--foreground,#222)"/><rect x="44" y="20" width="24" height="20" rx="2" fill="#1d7a46" opacity="0.7"/><rect x="38" y="48" width="44" height="7" rx="1" fill="#d4a017"/></svg>`
+      },
+      modem: {
+        name: '2. 調制解調器（Modem）',
+        badge: '數碼 ↔ 模擬',
+        look: '電訊商安裝在牆邊的小黑盒／小白盒（無天線、幾盞閃燈），牆身電話線／粗線／光纖線第一站插它。',
+        analogy: '「雙語翻譯員」— 把 ISP 外部模擬／光訊號翻譯成電腦聽得懂的 0 與 1。',
+        dse: 'Modulation（數碼→模擬）及 Demodulation（模擬→數碼）；光纖用 ONT 光電轉換。',
+        links: [
+          { label: 'Cable Modem 實拍', url: 'https://commons.wikimedia.org/wiki/File:Cable_Modem.JPG' },
+          { label: '光纖 ONT（光貓）實拍', url: 'https://commons.wikimedia.org/wiki/File:Tellabs_ONT611_inside.jpeg' }
+        ],
+        svg: `<svg width="120" height="62" viewBox="0 0 120 62"><line x1="6" y1="36" x2="36" y2="36" stroke="#d97706" stroke-width="3"/><line x1="84" y1="36" x2="114" y2="36" stroke="#2563eb" stroke-width="3"/><rect x="36" y="14" width="48" height="36" rx="6" fill="var(--foreground,#222)" opacity="0.88"/><circle cx="48" cy="26" r="3" fill="#22c55e"/><circle cx="60" cy="26" r="3" fill="#22c55e"/><circle cx="72" cy="26" r="3" fill="#f59e0b"/></svg>`
+      },
+      hub: {
+        name: '3. 集線器（Hub）',
+        badge: 'L1・廣播易碰撞',
+        look: '舊式多口網線方盒（外型像小型 Switch），但內部沒有識別 MAC 的晶片，現實已淘汰。',
+        analogy: '「無腦大喇叭廣播員」— 把秘密向全房所有人廣播，既擁擠撞車又洩密！',
+        dse: '不懂認 MAC 位址，廣播（Broadcast）至所有連接埠；共享頻寬，易發生數據碰撞（Collision）、保安低。',
+        links: [
+          { label: '4 埠 Hub 實拍', url: 'https://commons.wikimedia.org/wiki/File:4_port_netgear_ethernet_hub.jpg' },
+          { label: 'Ethernet Hub 維基', url: 'https://en.wikipedia.org/wiki/Ethernet_hub' }
+        ],
+        svg: `<svg width="120" height="62" viewBox="0 0 120 62"><rect x="18" y="12" width="84" height="24" rx="4" fill="#c9372c" opacity="0.16" stroke="#c9372c" stroke-width="1.5"/><rect x="26" y="19" width="10" height="10" fill="#c9372c"/><rect x="44" y="19" width="10" height="10" fill="#c9372c"/><rect x="62" y="19" width="10" height="10" fill="#c9372c"/><rect x="80" y="19" width="10" height="10" fill="#c9372c"/><path d="M31 36 L22 54 M49 36 L47 54 M67 36 L72 54 M85 36 L98 54" stroke="#c9372c" stroke-width="2"/></svg>`
+      },
+      switch: {
+        name: '4. 交換器（Switch）',
+        badge: 'L2・認 MAC 分流',
+        look: '「網絡界長排插線板」，正面有一整排 5 / 8 / 24 個 RJ-45 網線插口，學校機房插滿網線的大鐵盒就是它。',
+        analogy: '「聰明大廈郵差」— 查 MAC 位址表，信只送到目標房間，不打擾其他人！',
+        dse: '同一 LAN 內連接多部裝置；讀目的 MAC 位址精準轉發 Frame；每埠獨享頻寬、減少碰撞、提速又安全。',
+        links: [
+          { label: '5 埠桌面 Switch 實拍', url: 'https://commons.wikimedia.org/wiki/File:Netgear_Gigabit_Switch_5-port.jpg' },
+          { label: '學校機房 24 埠 Switch', url: 'https://commons.wikimedia.org/wiki/File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg' }
+        ],
+        svg: `<svg width="120" height="62" viewBox="0 0 120 62"><rect x="14" y="12" width="92" height="26" rx="4" fill="#0d6e6e" opacity="0.16" stroke="#0d6e6e" stroke-width="1.6"/><rect x="22" y="20" width="10" height="10" fill="#16803c"/><rect x="38" y="20" width="10" height="10" fill="var(--muted-foreground,#888)"/><rect x="54" y="20" width="10" height="10" fill="var(--muted-foreground,#888)"/><rect x="70" y="20" width="10" height="10" fill="#16803c"/><rect x="86" y="20" width="10" height="10" fill="var(--muted-foreground,#888)"/><path d="M27 38 Q50 56 75 38" fill="none" stroke="#16803c" stroke-width="2.4"/></svg>`
+      },
+      router: {
+        name: '5. 路由器（Router）',
+        badge: 'L3・認 IP 跨網',
+        look: '家用款插 2–6 支天線（Router+Switch+AP 三合一），背面有 1 個獨立顏色的 WAN 口；機房純 Router 無天線。',
+        analogy: '「跨境海關＋GPS 導航」— 管 LAN ↔ 互聯網 WAN 大門，看 IP 位址與路由表選擇最佳路線。',
+        dse: '連接兩個或以上不同網絡（LAN ↔ WAN）；根據目的 IP 位址及路由表選擇最佳路徑轉發數據包（Packets）；支援 DHCP/NAT。',
+        links: [
+          { label: '家用多天線路由器實拍', url: 'https://commons.wikimedia.org/wiki/File:Wireless_Router_(50841204223).jpg' },
+          { label: '企業純路由器維基', url: 'https://en.wikipedia.org/wiki/Router_(computing)' }
+        ],
+        svg: `<svg width="120" height="62" viewBox="0 0 120 62"><line x1="34" y1="28" x2="26" y2="8" stroke="var(--foreground,#222)" stroke-width="2.5" stroke-linecap="round"/><line x1="86" y1="28" x2="94" y2="8" stroke="var(--foreground,#222)" stroke-width="2.5" stroke-linecap="round"/><rect x="24" y="28" width="72" height="24" rx="5" fill="#2563eb" opacity="0.18" stroke="#2563eb" stroke-width="1.6"/><rect x="33" y="36" width="10" height="8" fill="#d97706"/><rect x="49" y="36" width="8" height="8" fill="#2563eb"/><rect x="61" y="36" width="8" height="8" fill="#2563eb"/><rect x="73" y="36" width="8" height="8" fill="#2563eb"/></svg>`
+      },
+      ap: {
+        name: '6. 無線存取點（AP）',
+        badge: '有線 → Wi-Fi',
+        look: '學校課室、走廊或商場天花板上的「白色圓盤飛碟」，背後插一條有線網線連去 Switch。',
+        analogy: '「Wi-Fi 花灑頭」— 把有線網線的水源灑成無線 Wi-Fi 訊號給手機平板。',
+        dse: '將有線 LAN 訊號轉換為無線 Wi-Fi 訊號，讓無線裝置接入 LAN，擴大無線覆蓋範圍。',
+        links: [
+          { label: '天花板圓盤 AP 實拍', url: 'https://commons.wikimedia.org/wiki/File:Access_Point_UniFi.jpg' },
+          { label: 'Wireless AP 維基', url: 'https://en.wikipedia.org/wiki/Wireless_access_point' }
+        ],
+        svg: `<svg width="120" height="62" viewBox="0 0 120 62"><ellipse cx="60" cy="22" rx="34" ry="12" fill="var(--card,#fff)" stroke="#0d6e6e" stroke-width="1.8"/><circle cx="60" cy="22" r="4" fill="#2563eb"/><path d="M46 40 Q60 48 74 40" fill="none" stroke="#16803c" stroke-width="2"/><path d="M38 48 Q60 60 82 48" fill="none" stroke="#16803c" stroke-width="2"/></svg>`
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 14 CORE C CHAPTERS (SYNCED FROM STUDENT'S HKDSE ICT NOTES)
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        id: 'C1.1',
+        unit: 'C1 網絡與互聯網基礎',
+        title: '電腦網絡基礎、網絡分類（LAN / WAN / WLAN）與網絡拓撲',
+        goal: '(1) 掌握電腦網絡定義與好處；(2) 精準比較 LAN、WAN 與 WLAN 的覆蓋範圍、速度、成本與擁有權；(3) 比較星形、匯流排、環形、網狀拓撲的優缺點及容錯能力。',
+        points: [
+          '<strong>電腦網絡（Computer Network）</strong>：將兩台或以上電腦及周邊裝置透過通訊媒介連接，實現<strong>資源共享</strong>（共用打印機、檔案伺服器）、<strong>高速通訊</strong>（電郵、視像會議）及<strong>集中管理與備份</strong>。',
+          '<strong>WLAN 本質</strong>：使用無線電波（Wi-Fi / IEEE 802.11）的區域網絡（LAN），覆蓋範圍仍局限於單一建築物或校園。'
+        ],
+        tables: [
+          {
+            title: '三大網絡分類比較（5** 必背）',
+            headers: ['比較項目', '區域網絡（LAN）', '無線區域網絡（WLAN）', '廣域網絡（WAN）'],
+            rows: [
+              ['覆蓋範圍', '細小（單一建築物、校園、辦公室）', '細小（單一樓層、課室、咖啡店）', '極廣（跨城市、跨國家，如互聯網）'],
+              ['傳輸媒介', '有線為主（雙絞線 UTP、光纖）', '無線電波（Wi-Fi / IEEE 802.11）', '租用專線、海底光纖、人造衛星、5G'],
+              ['傳輸速度', '極高（1–10 Gbps）', '中至高（受距離及牆壁阻隔影響）', '相對較低（受長距離延遲影響）'],
+              ['擁有權與成本', '機構自行擁有維護，成本較低', '機構自行擁有，省卻鋪線成本', '向電訊商（ISP）租用線路，成本高'],
+              ['保安性', '較高（須實體插線存取）', '較低（訊號易被截聽，須 WPA2/3 加密）', '較低（經公用網絡，須加密／VPN）']
+            ]
+          },
+          {
+            title: '四大網絡拓撲（Network Topology）比較',
+            headers: ['拓撲類型', '結構特徵', '主要優點', '缺點／單點故障'],
+            rows: [
+              ['星形（Star）', '所有節點獨立連至中央交換器（Switch）', '單一節點或線路故障不影響其他機；易擴充排錯', '<strong>中央 Switch 故障即全網癱瘓</strong>；線材較多'],
+              ['匯流排（Bus）', '所有節點共用一條主幹電纜，兩端裝終端器', '線材最少，安裝成本最低', '<strong>主幹電纜斷裂即全網癱瘓</strong>；多節點易碰撞'],
+              ['環形（Ring）', '節點首尾相連成閉合環路，單向傳遞', '單向傳輸，無碰撞問題', '單點斷裂可令全網停頓；增減節點困難'],
+              ['網狀（Mesh）', '節點間有多條冗餘路徑（互聯網核心）', '<strong>容錯能力極高</strong>，斷線自動繞道', '接線極複雜，硬件與維護成本最高']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：誤以為 WLAN 是獨立於 LAN 的網絡</strong> — WLAN 本質就是「無線版的 LAN」，覆蓋範圍仍在單一建築物內，並非 WAN！',
+          '<strong>陷阱 2：星形拓撲只答「最穩定」漏寫中央風險</strong> — 必須同時知道「個別電腦／線路壞不影響其他機」，但「中央 Switch 故障會令全網癱瘓」。'
+        ],
+        chant: 'LAN 小快省自己管、WAN 大慢貴租專線、WLAN 免拉線但要加密；星形怕中樞癱、匯流排怕主幹斷、網狀最穩但最貴！',
+        examples: [
+          {
+            q: '【例題 1 — LAN vs WLAN（2 分）】某中學電腦室為 40 台桌面電腦採用有線 LAN 而非全面 WLAN。試舉出兩個原因支持其決定。',
+            ms: '(1) 有線 LAN 提供更穩定及更高的數據傳輸速度（不受無線干擾或牆壁阻隔影響），適合 40 台機同時存取教學檔案（1 分）；(2) 有線 LAN 保安性較高，課室外人士難以截聽或非法接入（1 分）。'
+          },
+          {
+            q: '【例題 2 — 星形拓撲容錯（2 分）】解釋為何現代辦公室普遍採用星形拓撲，而非匯流排拓撲。',
+            ms: '(1) 星形拓撲中個別電腦或線路故障不影響其他裝置運作，而匯流排主幹一斷即全網癱瘓（1 分）；(2) 星形配合交換器可減少碰撞，且更易排錯與增減電腦（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C1.2',
+        unit: 'C1 網絡與互聯網基礎',
+        title: '網絡架構（Client-Server vs P2P）與互聯網連接技術',
+        goal: '(1) 深入比較客戶端—伺服器（Client-Server）與對等網絡（P2P）的運作、優缺點及場景；(2) 比較 FTTH 光纖入屋、ADSL、4G/5G 與衛星寬頻。',
+        points: [
+          '<strong>客戶端—伺服器（Client-Server）</strong>：角色分工明確（Server 提供服務、Client 發出請求）；檔案集中儲存、保安高，但成本高且有<strong>單點故障（Single Point of Failure）</strong>。',
+          '<strong>對等網絡（P2P）</strong>：無專用伺服器，每台電腦（Peer）同時充當客戶端和伺服器；成本低，在 <strong>BitTorrent（BT）</strong>分發大檔時「越多人下載越快」，但難以集中管理及保安較弱。'
+        ],
+        tables: [
+          {
+            title: 'Client-Server vs P2P 必背比較',
+            headers: ['比較項目', '客戶端—伺服器（Client-Server）', '對等網絡（P2P）'],
+            rows: [
+              ['管理與備份', '集中儲存於伺服器，易集中備份與權限管理', '分散儲存於各電腦，難集中備份與管理'],
+              ['成本與架設', '高（須專用伺服器及專業 IT 管理）', '低、架設簡單（無須昂貴伺服器）'],
+              ['擴充與容錯', '適合大型機構，但中央伺服器死機即全停（單點故障）', '一般只適合少於 10 部機；但 BT 分享越多人越快、無單點故障'],
+              ['常見應用', 'WWW 網頁、電郵、網上銀行、學校內聯網', '小型家庭檔案共享、BitTorrent（BT）點對點下載']
+            ]
+          },
+          {
+            title: '互聯網接達技術比較',
+            headers: ['連接技術', '媒介', '特點', '適用場景'],
+            rows: [
+              ['光纖入屋（FTTH）', '光導纖維', '極高速（1–10 Gbps）、上下載對稱、抗電磁干擾、極低延遲', '現代住宅、學校、商業大廈'],
+              ['ADSL', '電話銅線', '<strong>下載遠快於上載（非對稱）</strong>，受距離機樓遠近影響', '舊式樓宇、無光纖地區'],
+              ['流動網絡（4G/5G）', '無線電波', '高流動性；5G 具<strong>高頻寬、低延遲、大連接</strong>', '手機、戶外直播、自動駕駛、IoT'],
+              ['衛星寬頻', '微波（人造衛星）', '全球覆蓋（山區／遠洋），但延遲較高、受天氣影響', '偏遠地區、航空航海']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：以為 P2P 一定慢過 Client-Server</strong> — 在 BT 分發大檔時，每個用戶同時上載已下載碎片，參與人數越多反而越快，亦大大減輕公司伺服器頻寬壓力！',
+          '<strong>陷阱 2：忘寫 Client-Server 的「單點故障」</strong> — 問缺點時必提：中央伺服器故障會導致所有客戶端服務中斷。'
+        ],
+        chant: 'CS 集中好管安全高，最怕伺服器當機；P2P 便宜好用無主機，BT 人越多越快但難管安全！',
+        examples: [
+          {
+            q: '【例題 1 — BT 下載優勢（2 分）】某軟件公司推出 20 GB 免費系統映像檔，選擇同時提供 BitTorrent（P2P）下載。試解釋對公司及用戶各一個好處。',
+            ms: '(1) 對公司：下載任務分散至各用戶節點，大幅減輕中央伺服器頻寬負荷與硬件成本，防過載癱瘓（1 分）；(2) 對用戶：可同時從多個對等節點下載不同檔案碎片，參與人數越多下載越快（1 分）。'
+          },
+          {
+            q: '【例題 2 — 5G vs 光纖入屋（2 分）】比較 5G 與 FTTH 在「流動性」及「連線穩定性」兩方面的差異。',
+            ms: '(1) 流動性：5G 經無線基站連線可隨時移動上網；FTTH 為有線連接位置受限（1 分）；(2) 穩定性：FTTH 用光纖傳輸，不受天氣與電磁干擾，較 5G 更穩定（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C1.3',
+        unit: 'C1 網絡與互聯網基礎',
+        title: '六大核心網絡硬件裝置（NIC、Modem、Hub、Switch、Router、AP）與傳輸媒介',
+        goal: '(1) 零生活經驗也能一眼認清六大網絡部件的外觀與角色；(2) 徹底掌握 Hub vs Switch vs Router 的 5** 必考差異；(3) 比較雙絞線、同軸電纜、光纖與無線媒介。',
+        interactive: 'c13-lab',
+        points: [
+          '<strong>解開生活最大謎團</strong>：家裡常見的「多天線 Wi-Fi 路由器」其實是 <strong>Router + Switch + AP 三合一</strong>！但在學校機房、企業及 DSE 試題中，這 6 件硬件會分開獨立考核。',
+          '<strong>從外部入戶的連接順序（I → M → R → S → A/N）</strong>：ISP 寬頻線 → <strong>Modem</strong>（翻譯訊號）→ <strong>Router</strong>（跨網選路線）→ <strong>Switch</strong>（LAN 內認 MAC 分流）→ <strong>AP</strong>（天花板發 Wi-Fi）／電腦 <strong>NIC</strong>。'
+        ],
+        tables: [
+          {
+            title: '四大傳輸媒介（Transmission Media）比較',
+            headers: ['傳輸媒介', '訊號類型', '速度與距離', '抗干擾能力', '成本與應用'],
+            rows: [
+              ['雙絞線（UTP / Cat 6）', '電訊號', '高（1–10 Gbps），約 100 米', '中等（扭絞減少 EMI）', '成本低、易裝；LAN 最常用'],
+              ['同軸電纜（Coaxial）', '電訊號', '中至高，距離比 UTP 長', '較高（有金屬屏蔽層）', '中等；有線電視、舊寬頻'],
+              ['光纖（Optical Fibre）', '光脈衝', '<strong>極高、距離極遠（數十公里）</strong>', '<strong>極高（完全不受 EMI 干擾）</strong>、難竊聽', '成本高、不可急彎；骨幹網、FTTH'],
+              ['無線（Wi-Fi / 藍牙）', '電磁波', '中至高，受牆壁阻隔', '較低（易受干擾）', '免拉線高流動；保安須加密']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：混淆 Switch 與 Router</strong> — Switch 用於<strong>同一 LAN 內</strong>靠 <strong>MAC 位址</strong>；Router 用於<strong>連接不同網絡（LAN ↔ WAN）</strong>靠 <strong>IP 位址</strong>！',
+          '<strong>陷阱 2：答 Hub vs Switch 只寫「Switch 更快」</strong> — 必須答齊：Switch 讀目的 MAC 位址精準轉發（非廣播）→ 減少<strong>數據碰撞（Collision）</strong>提升效能 → 非目標機收不到數據提升<strong>保安</strong>！',
+          '<strong>陷阱 3：課室收不到 Wi-Fi 應該加 AP 還是 Router？</strong> — 加 <strong>AP（無線存取點）</strong>連回現有 Switch，擴大 Wi-Fi 覆蓋範圍！'
+        ],
+        chant: 'NIC 帶 MAC 是門票，Modem 譯訊最前哨；Hub 亂廣播易撞車，Switch 認 MAC 效率高；Router 認 IP 跨網走，天花 AP 灑 Wi-Fi！',
+        examples: [
+          {
+            q: '【例題 1 — Switch 取代 Hub（3 分）】某公司將辦公室舊有 Hub 更換為 Switch。試解釋此舉如何提升 LAN 的效能及保安性。',
+            ms: '(1) 運作分別：Hub 將數據廣播至所有連接埠，而 Switch 讀取目的 MAC 位址只發送給目標裝置（1 分）；(2) 效能：減少數據碰撞（Collision）及無用流量，提升傳輸速度（1 分）；(3) 保安：非目標電腦不會收到該數據，減低被竊聽風險（1 分）。'
+          },
+          {
+            q: '【例題 2 — 跨海光纖優勢（2 分）】解釋為何電訊商在跨海網絡骨幹採用光纖而非雙絞線（UTP）。',
+            ms: '(1) 光纖以光脈衝傳輸，衰減極低，支援極長距離及極高頻寬（1 分）；(2) 完全不受電磁干擾（EMI），訊號穩定且極難搭線竊聽（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C1.4',
+        unit: 'C1 網絡與互聯網基礎',
+        title: '網絡通訊協定（TCP/IP、HTTP/HTTPS、FTP、SMTP/POP3/IMAP）與分組交換',
+        goal: '(1) 掌握通訊協定定義；(2) 熟背分組交換（Packet Switching）4 步驟與優點；(3) 區分 TCP vs UDP 及 7 大應用層協定與預設埠號。',
+        points: [
+          '<strong>分組交換（Packet Switching）四部曲</strong>：① <strong>分割</strong>：將大檔切成固定上限的細小數據包（Packets）；② <strong>加標頭（Header）</strong>：加入來源/目的 IP、<strong>序號（Sequence Number）</strong>及<strong>錯誤檢查碼（Checksum）</strong>；③ <strong>獨立路由</strong>：各數據包經路由器各自選擇最快路線，<strong>可能不同路徑及亂序到達</strong>；④ <strong>重組與重傳</strong>：接收端按序號重組，發現遺失或損毀只重傳該遺失封包。',
+          '<strong>分組交換三大優點</strong>：高效共用頻寬、容錯力強（斷線自動繞道）、只需重傳損毀小封包。'
+        ],
+        tables: [
+          {
+            title: 'TCP vs UDP 必背對照',
+            headers: ['比較項目', 'TCP（傳輸控制協定）', 'UDP（用戶數據報協定）'],
+            rows: [
+              ['連線特性', '面向連線（三向握手）', '無連線，直接發送'],
+              ['可靠性', '<strong>極高</strong>：保證完整、按序到達，漏包自動重傳', '<strong>較低</strong>：不保證到達、不保順序、不重傳'],
+              ['速度與延遲', '較慢（確認 ACK 開銷大）', '<strong>極快、低延遲</strong>'],
+              ['適用場景', '網頁（HTTP/HTTPS）、電郵、FTP、網上銀行', 'Zoom 視像、網上直播、線上遊戲、DNS']
+            ]
+          },
+          {
+            title: 'DSE 必背 7 大應用層協定與預設埠號',
+            headers: ['協定', '預設埠號', '核心用途與必背關鍵詞'],
+            rows: [
+              ['HTTP', '<code>80</code>', '傳輸網頁檔案，<strong>明文不加密</strong>'],
+              ['HTTPS', '<code>443</code>', 'HTTP + <strong>SSL/TLS 加密</strong> + 數碼證書驗證身份'],
+              ['FTP', '<code>21</code>', '上載及下載檔案（安全版 SFTP / FTPS）'],
+              ['SMTP', '<code>25</code>', '<strong>發送（Send）</strong>電郵'],
+              ['POP3', '<code>110</code>', '接收電郵：<strong>下載至本機後預設從伺服器刪除</strong>（單機用）'],
+              ['IMAP', '<code>143</code>', '接收電郵：<strong>保留於伺服器並多裝置同步</strong>（手機+電腦）'],
+              ['DNS', '<code>53</code>', '將網域名稱解析為 IP 位址']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：混淆 POP3 與 IMAP</strong> — 手機＋電腦同時看郵件並同步已讀／刪除狀態，一定答 <strong>IMAP</strong>！而且 <strong>SMTP 只負責寄出</strong>，不可用來收信！',
+          '<strong>陷阱 2：誤以為數據包按同路線順序到達</strong> — 錯！各包獨立路由、可能亂序到達，全靠標頭的<strong>序號（Sequence Number）</strong>重組！'
+        ],
+        chant: '分組交換四部曲：切包→加頭（IP+序號+檢查碼）→各自尋路→按序重組加漏包重傳；SMTP 負責寄，POP3 下載刪，IMAP 雲端多機同步！',
+        examples: [
+          {
+            q: '【例題 1 — 分組交換 4 分大題】描述透過分組交換傳送大型檔案時，發送端及接收端的運作。（4 分）',
+            ms: '(1) 發送端將檔案分割成多個細小數據包（1 分）；(2) 為每包加上標頭（來源/目的 IP、序號、錯誤檢查碼）（1 分）；(3) 數據包經路由器獨立路由，可能經不同路線及亂序到達（1 分）；(4) 接收端按序號重組，若發現遺失或損毀則要求重傳該數據包（1 分）。'
+          },
+          {
+            q: '【例題 2 — POP3 vs IMAP（2 分）】張小姐用手機及電腦查閱公司電郵，希望狀態即時同步，應選 POP3 還是 IMAP？',
+            ms: '應選 <strong>IMAP</strong>（1 分）。因 IMAP 把郵件及狀態保留於伺服器並多裝置同步；POP3 預設下載至單機後刪除伺服器副本，無法同步（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C1.5',
+        unit: 'C1 網絡與互聯網基礎',
+        title: 'IP 位址（IPv4 / IPv6、公私 IP、MAC）、DNS 與 URL 結構',
+        goal: '(1) 比較 IPv4 vs IPv6 與 IP vs MAC；(2) 區分公用/私人 IP 及靜態/動態 IP；(3) 掌握 DNS 解析流程與 URL 結構拆解。',
+        interactive: 'c15-lab',
+        points: [
+          '<strong>公用 IP vs 私人 IP</strong>：公用 IP 全球唯一可直連互聯網；私人 IP（如 <code>192.168.x.x</code>、<code>10.x.x.x</code>）只用於 LAN，多機經路由器的 <strong>NAT</strong> 共用 1 個公用 IP 上網，節省 IPv4 並隱藏內網。',
+          '<strong>靜態 IP vs 動態 IP</strong>：靜態 IP 固定不變（適合架設網頁／電郵伺服器）；動態 IP 由 <strong>DHCP</strong> 自動派發（適合家庭及流動裝置）。',
+          '<strong>DNS 解析 4 步</strong>：輸入域名 → 查本機快取 → 問 <strong>DNS 伺服器</strong>取得 IP 位址 → 用 IP 向網頁伺服器發出請求。'
+        ],
+        tables: [
+          {
+            title: 'IPv4 vs IPv6 與 IP vs MAC 速查',
+            headers: ['項目', 'IPv4', 'IPv6', 'MAC 位址'],
+            rows: [
+              ['位元長度', '<strong>32-bit</strong>（約 43 億個，已耗盡）', '<strong>128-bit</strong>（2¹²⁸ 個，近乎無限）', '<strong>48-bit</strong>（燒錄於 NIC）'],
+              ['表示格式', '4 組十進制（0–255），點分隔<br>例：<code>192.168.1.1</code>', '8 組 4 位十六進制，冒號分隔<br>例：<code>2001:0db8::7334</code>', '6 組 2 位十六進制<br>例：<code>00:1A:2B:3C:4D:5E</code>'],
+              ['性質與裝置', '邏輯位址（可變），Router 跨網用', '邏輯位址（內置 IPsec），Router 用', '實體位址（不變），Switch LAN 內用']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：判斷無效 IPv4</strong> — 每組必須為 <strong>0–255</strong> 且共 4 組。看到 <code>192.168.256.1</code> 立即判無效！',
+          '<strong>陷阱 2：DNS 故障經典現象</strong> — 打域名（<code>www.gov.hk</code>）上不到網，但<strong>直接打 IP 位址上得到</strong> → 100% 是 <strong>DNS 伺服器故障</strong>！'
+        ],
+        chant: 'IPv4 三十二位分四組（0–255），IPv6 一二八位十六進制；DNS 是互聯網電話簿，壞了輸域名不通但輸 IP 通！',
+        examples: [
+          {
+            q: '【例題 1 — DNS 故障診斷（2 分）】員工打 www.gov.hk 無法瀏覽網頁，但直接輸入其 IP 位址卻正常開啟。指出最可能故障的服務並解釋。',
+            ms: '最可能是 <strong>DNS 伺服器</strong>故障（1 分）。直接輸入 IP 能連線代表網絡本身正常，只是系統無法將網域名稱解析為對應 IP 位址（1 分）。'
+          },
+          {
+            q: '【例題 2 — 過渡至 IPv6（2 分）】解釋為何互聯網須由 IPv4 過渡至 IPv6。',
+            ms: 'IPv4 只有 32 位元（約 43 億個位址），隨手機及 IoT 普及已耗盡（1 分）；IPv6 用 128 位元提供 2¹²⁸ 個幾乎無限的唯一位址，滿足連網需求（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C2.1',
+        unit: 'C2 互聯網服務與應用',
+        title: '互聯網 vs WWW、雲端運算（IaaS / PaaS / SaaS）與物聯網（IoT）',
+        goal: '(1) 區分互聯網與全球資訊網（WWW）；(2) 精準配對 IaaS / PaaS / SaaS 並分析雲端利弊；(3) 掌握 IoT 三要素與私隱風險。',
+        points: [
+          '<strong>Internet vs WWW</strong>：<strong>互聯網（Internet）</strong>是全球互聯的硬件網絡基建（高速公路）；<strong>全球資訊網（WWW）</strong>是建立在其上的其中一項網頁服務（路上行駛的車，用 HTTP/HTML）。',
+          '<strong>雲端利弊</strong>：好處＝免高昂前期硬件、按量付費、彈性擴充（Scalability）、隨時跨裝置協作；風險＝高度依賴穩定網絡（斷網即停）、第三方私隱保安風險、供應商鎖定。',
+          '<strong>物聯網（IoT）三要素</strong>：<strong>感應器（Sensors）</strong>收集數據 → 經互聯網／雲端分析 → 觸發<strong>致動器（Actuators）</strong>自動反應。保安隱憂：預設密碼易成 DDoS 殭屍網＋全天候收集私隱。'
+        ],
+        tables: [
+          {
+            title: '雲端運算三大服務模式（5** 必背）',
+            headers: ['模式', '服務商提供', '用戶負責', '生活例子'],
+            rows: [
+              ['<strong>IaaS</strong><br>基礎設施即服務', '虛擬機 VM、硬件、儲存、網絡', '作業系統 OS、應用程式、數據', 'AWS EC2、Google Compute Engine'],
+              ['<strong>PaaS</strong><br>平台即服務', '硬件 + OS + 開發／運行環境', '只專注寫<strong>應用程式碼與數據</strong>', 'Google App Engine、Vercel、Heroku'],
+              ['<strong>SaaS</strong><br>軟件即服務', '整套可經瀏覽器直接用的軟件', '只須使用軟件及管理檔案', 'Google Docs、Microsoft 365、Gmail']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：把 Internet 等同 WWW</strong> — 記得電郵、FTP 也是互聯網服務，但不屬於 WWW！',
+          '<strong>陷阱 2：混淆 SaaS 與 PaaS</strong> — 普通用戶開瀏覽器直接用（Google Docs）＝<strong>SaaS</strong>；程式員用來部署自己寫的 App＝<strong>PaaS</strong>！'
+        ],
+        chant: 'IaaS 租硬件、PaaS 租開發平台、SaaS 租現成軟件直接用；IoT 靠感應器收集、雲端分析、致動器執行！',
+        examples: [
+          {
+            q: '【例題 1 — 雲端配對（2 分）】(a) 團隊用 Google Docs 寫計劃書；(b) 程式員直接將網頁程式碼部署至雲端運行，無須管理作業系統。分別屬哪種雲端模式？',
+            ms: '(a) 軟件即服務 <strong>SaaS</strong>（1 分）；(b) 平台即服務 <strong>PaaS</strong>（1 分）。'
+          },
+          {
+            q: '【例題 2 — 雲端儲存利弊（2 分）】學校將檔案伺服器遷移至雲端儲存，舉出一個好處及一個風險。',
+            ms: '好處：師生隨時隨地存取協作，且省卻昂貴硬件購置與維護費（1 分）；風險：斷網即無法存取／敏感學生資料存於第三方有外洩風險（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C2.2',
+        unit: 'C2 互聯網服務與應用',
+        title: '串流技術（Streaming）、搜尋器運作原理與電郵（To / Cc / Bcc）',
+        goal: '(1) 比較串流與完整下載及緩衝區（Buffer）原理；(2) 掌握搜尋器 3 步驟與進階運算子；(3) 掌握 Bcc 群發私隱應用。',
+        points: [
+          '<strong>搜尋器三步驟</strong>：① <strong>網頁爬蟲（Crawler / Spider）</strong>自動沿超連結收集網頁 → ② <strong>建立索引（Indexing）</strong>提取關鍵字建資料庫 → ③ <strong>搜尋與排名（Ranking）</strong>按相關度、權威性（反向連結）排序。',
+          '<strong>進階搜尋運算子</strong>：<code>"精準詞組"</code>、<code>-排除字</code>、<code>site:edb.gov.hk</code>、<code>filetype:pdf</code>、<code>OR</code>。',
+          '<strong>電郵欄位</strong>：<code>To</code>（主要收件人）、<code>Cc</code>（公開副本，互相見到電郵）、<strong><code>Bcc</code>（密件副本，隱藏其他收件人地址 — 群發必用保私隱！）</strong>。'
+        ],
+        tables: [
+          {
+            title: '串流（Streaming）vs 完整下載（Downloading）',
+            headers: ['比較項目', '串流技術（Streaming）', '完整下載（Downloading）'],
+            rows: [
+              ['播放時機', '<strong>邊下載邊播放</strong>，等待極短', '須等 100% 下載完成才可播放'],
+              ['儲存空間', '只佔少量暫存緩衝區，<strong>省硬碟空間</strong>', '永久存於硬碟，佔用較大空間'],
+              ['離線與版權', '須持續連線，<strong>較防盜版複製</strong>', '可離線播放，較易非法複製'],
+              ['緩衝（Buffer）', '預載未來數秒影音，<strong>抵銷網速短暫波動</strong>', '不適用']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：以為搜尋器按下搜尋那一刻才去爬全網</strong> — 錯！搜尋器是<strong>預先</strong>建好索引庫，用戶搜尋時只查索引庫，所以毫秒級出結果！',
+          '<strong>陷阱 2：解釋影片「轉圈圈」</strong> — 必寫：下載速度低於影片播放位元率（Bitrate），令<strong>緩衝區（Buffer）數據耗盡</strong>，須暫停等待重新填滿。'
+        ],
+        chant: '串流邊下邊播省空間、Buffer 緩衝抗網慢；搜尋器三步：爬蟲→建索引→按權重排名；群發電郵必用 Bcc 保私隱！',
+        examples: [
+          {
+            q: '【例題 1 — 串流緩衝（3 分）】為何網速短暫下降時串流影片仍流暢，但持續緩慢便會暫停？以緩衝（Buffering）解釋。',
+            ms: '(1) 播放器預先下載未來數秒數據存於緩衝區（1 分）；(2) 網速短暫下降時可繼續讀緩衝區數據故仍流暢（1 分）；(3) 若持續慢過播放速率，緩衝區耗盡便須暫停重新填滿（1 分）。'
+          },
+          {
+            q: '【例題 2 — Bcc 私隱（2 分）】學校向 500 名家長群發通告，解釋為何應放於 Bcc 而非 Cc。',
+            ms: 'Bcc 可隱藏收件人電郵地址，令家長不能互相見到對方電郵（1 分），保障個人私隱及防止地址外洩被發送垃圾郵件（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C3.1',
+        unit: 'C3 基礎網頁製作',
+        title: '基礎網頁製作：HTML5 結構標籤、表格、超連結與路徑',
+        goal: '(1) 掌握 HTML5 基本骨架與常用標籤屬性；(2) 熟背 <img> 的 alt 兩大用途；(3) 區分絕對路徑與相對路徑。',
+        points: [
+          '<strong>HTML</strong>（超文本標記語言）是<strong>標記語言（非程式語言！）</strong>，定義網頁的<strong>結構與內容</strong>。',
+          '<strong>絕對路徑 vs 相對路徑</strong>：絕對路徑含完整網址（連外部網站）；<strong>相對路徑</strong>（如 <code>img/logo.png</code> 或 <code>../index.html</code>）用於站內資源，最大優點是<strong>整個網站搬遷至新網域／伺服器時，內部連結無須逐一修改依然有效</strong>！'
+        ],
+        code: `<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <title>網頁標題</title>
+</head>
+<body>
+  <h1>主標題</h1>
+  <a href="index.html" target="_blank">
+    <img src="img/logo.png" alt="學校校徽說明">
+  </a>
+</body>
+</html>`,
+        tables: [
+          {
+            title: 'DSE 必背 HTML 標籤速查',
+            headers: ['類別', '標籤', '必背屬性與用途'],
+            rows: [
+              ['標題與段落', '<code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;br&gt;</code>', '<code>&lt;h1&gt;</code> 最大；<code>&lt;br&gt;</code> 單標籤換行'],
+              ['超連結', '<code>&lt;a href="..." target="_blank"&gt;</code>', '<code>href</code> 指定網址／錨點（<code>#id</code>）／電郵（<code>mailto:</code>）'],
+              ['圖片', '<code>&lt;img src="..." alt="..."&gt;</code>', '<strong><code>alt</code>：斷圖替代文字＋視障螢幕閱讀器朗讀</strong>'],
+              ['列表', '<code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, <code>&lt;li&gt;</code>', '無序／有序列表，項目置於 <code>&lt;li&gt;</code>'],
+              ['表格', '<code>&lt;table&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th&gt;</code>, <code>&lt;td&gt;</code>', '<code>colspan</code> 左右跨欄；<code>rowspan</code> 上下跨列']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：漏寫 alt 兩大用途</strong> — (1) 圖片無法載入時顯示替代文字；(2) 讓視障人士的螢幕閱讀器（Screen Reader）朗讀內容，提升無障礙瀏覽！',
+          '<strong>陷阱 2：混淆 colspan 與 rowspan</strong> — <code>colspan</code> 橫向跨欄（Columns），<code>rowspan</code> 直向跨列（Rows）！'
+        ],
+        chant: 'HTML 管結構、CSS 管外觀、JS 管互動；alt 救斷圖兼幫視障；站內連結用相對路徑，網站搬家也不斷連！',
+        examples: [
+          {
+            q: '【例題 1 — HTML 除錯（3 分）】改正 <a url="index.html"><image href="logo.png"></a> 並說出加入 alt 的一個好處。',
+            ms: '正確：<code>&lt;a href="index.html"&gt;&lt;img src="logo.png" alt="校徽"&gt;&lt;/a&gt;</code>（改正 <code>href</code>、<code>img</code>、<code>src</code>，2 分）；<code>alt</code> 可於圖片載入失敗時顯示文字，或供視障螢幕閱讀器朗讀（1 分）。'
+          },
+          {
+            q: '【例題 2 — 相對路徑（2 分）】解釋為何站內圖片及分頁應優先用相對路徑。',
+            ms: '使網站更易遷移與維護（1 分）；當網站搬遷至新網域或伺服器時，內部連結無須逐一修改仍正常運作（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C3.2',
+        unit: 'C3 基礎網頁製作',
+        title: '基礎網頁樣式：CSS 引入方法、選擇器優先權與 UI/UX 無障礙設計',
+        goal: '(1) 比較行內／內部／外部 CSS 及優先權；(2) 掌握標籤、Class（.）與 ID（#）選擇器；(3) 掌握網頁 UI/UX 與無障礙評分準則。',
+        points: [
+          '<strong>CSS 核心理念</strong>：實現<strong>內容（HTML）與外觀（CSS）分離</strong>。',
+          '<strong>三大選擇器與優先權</strong>：<strong>行內（Inline）&gt; ID（<code>#header</code>，全頁唯一）&gt; Class（<code>.highlight</code>，可重用多次）&gt; 標籤（<code>p</code>）</strong>。',
+          '<strong>UI/UX 與無障礙 4 原則</strong>：導覽風格一致（Consistency）、高對比與清晰排版、無障礙（<code>alt</code>、影片字幕、鍵盤操作、<strong>不單靠顏色傳達資訊以照顧色盲</strong>）、跨瀏覽器與響應式（RWD）。'
+        ],
+        tables: [
+          {
+            title: '三種引入 CSS 方法比較',
+            headers: ['方式', '寫法示例', '優點', '缺點與優先權'],
+            rows: [
+              ['<strong>外部 CSS</strong>（最推薦）', '<code>&lt;link rel="stylesheet" href="style.css"&gt;</code>', '<strong>改一個檔即更新全站數百頁</strong>；統一風格；瀏覽器可<strong>快取加速</strong>', '優先權最低，但最易維護'],
+              ['<strong>內部 CSS</strong>', '<code>&lt;style&gt; p { color: blue; } &lt;/style&gt;</code>', '適合單一網頁獨特樣式', '無法跨網頁重用'],
+              ['<strong>行內 CSS</strong>', '<code>&lt;p style="color:red;"&gt;</code>', '<strong>優先權最高</strong>，可覆蓋外部樣式', '內容樣式混雜，極難維護']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：答外部 CSS 好處只寫「好看一點」＝ 0 分！</strong> — 必寫兩點：(1) 改一個 CSS 檔即同步更新全站、統一風格易維護；(2) 瀏覽器可<strong>快取（Cache）</strong>該檔案，減少重複下載加快載入！',
+          '<strong>陷阱 2：混淆 .class 與 #id</strong> — Class 用點 <code>.</code>（可重複）；ID 用井號 <code>#</code>（全頁唯一）！'
+        ],
+        chant: '外部 CSS 改一處動全站＋快取加速；優先權：行內 > ID（#）> Class（.）> 標籤！',
+        examples: [
+          {
+            q: '【例題 1 — 外部 CSS 好處（2 分）】某網店有 200 個產品頁，將樣式全移至 main.css。舉出兩個好處。',
+            ms: '(1) 統一風格且極易維護：日後更改配色字體只需改 main.css 一次，200 頁即時更新（1 分）；(2) 加快載入速度：瀏覽器快取 main.css 後無須重複下載，省頻寬（1 分）。'
+          },
+          {
+            q: '【例題 2 — 無障礙改進（2 分）】網站只用紅字代表滿額、綠字代表有位，且橫幅圖片無 alt。提出兩項改善建議。',
+            ms: '(1) 除顏色外加上文字或圖示（如「✓ 有位／✗ 滿額」），避免色盲用戶無法分辨（1 分）；(2) 為圖片加描述性 alt 屬性，讓視障用戶的螢幕閱讀器朗讀（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C4.1',
+        unit: 'C4 互聯網威脅與網絡保安',
+        title: '互聯網威脅（惡意軟件五虎、釣魚、DDoS、中間人、社交工程）',
+        goal: '(1) 精準區分病毒、蠕蟲、木馬、勒索軟件與間諜軟件；(2) 掌握 5 大網絡攻擊原理與對應防禦措施。',
+        points: [
+          '<strong>防毒軟件的局限</strong>：防毒軟件靠病毒特徵庫（Virus Definitions）掃描已知惡意檔案，對「網絡釣魚」或「社交工程」這類針對人性的詐騙防禦有限，必須配合<strong>保安培訓＋雙重認證（2FA）</strong>。'
+        ],
+        tables: [
+          {
+            title: '五大惡意軟件（Malware）必背對照',
+            headers: ['惡意軟件', '傳播／運作特徵（得分關鍵詞）', '主要危害'],
+            rows: [
+              ['<strong>電腦病毒（Virus）</strong>', '<strong>必須依附宿主檔案</strong>，須用戶執行才啟動並自我複製', '破壞檔案、系統崩潰'],
+              ['<strong>蠕蟲（Worm）</strong>', '<strong>無須宿主、無須用戶互動</strong>，利用網絡漏洞自動自我複製散播', '迅速癱瘓全網頻寬'],
+              ['<strong>木馬（Trojan Horse）</strong>', '<strong>偽裝成合法軟件</strong>誘騙安裝，<strong>不會自我複製</strong>', '開後門讓黑客遠程控制或竊密'],
+              ['<strong>勒索軟件（Ransomware）</strong>', '<strong>將重要檔案加密鎖死</strong>，要求支付贖金換取解密密鑰', '業務停頓、未備份資料永久遺失'],
+              ['<strong>間諜軟件 / Keylogger</strong>', '暗中監察用戶活動、記錄鍵盤按鍵並傳回給攻擊者', '竊取銀行密碼、信用卡與私隱']
+            ]
+          },
+          {
+            title: '五大常見網絡攻擊與針對性防禦',
+            headers: ['攻擊類型', '運作原理', '針對性防禦'],
+            rows: [
+              ['<strong>網絡釣魚（Phishing）</strong>', '偽冒銀行／官方電郵與假網站，騙取帳密與信用卡', '核對網址與 HTTPS 證書、不點可疑連結、開 2FA'],
+              ['<strong>DDoS 攻擊</strong>', '控制大量受感染電腦成<strong>殭屍網絡（Botnet）</strong>發海量請求塞爆伺服器', '防火牆／DDoS 清洗、流量過濾、伺服器冗餘與 CDN'],
+              ['<strong>中間人攻擊（MITM）</strong>', '介入通訊雙方之間（常見於<strong>無加密公用 Wi-Fi</strong>）截聽或篡改數據', '用 <strong>HTTPS</strong>、避免公用 Wi-Fi 交易、用 <strong>VPN</strong>'],
+              ['<strong>社交工程</strong>', '<strong>利用人性弱點</strong>（信任、恐懼）而非技術漏洞騙取機密', '員工保安培訓、嚴格核實身份程序'],
+              ['<strong>暴力破解</strong>', '高速自動窮舉嘗試所有密碼組合', '高強度密碼、限制錯誤次數鎖帳、2FA、CAPTCHA']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：Virus vs Worm vs Trojan 三角陷阱</strong> — Virus 要宿主＋要人按；Worm 不用宿主自動跨網；Trojan 偽裝正常軟件且<strong>不會自我複製</strong>！',
+          '<strong>陷阱 2：防勒索軟件最強一招</strong> — 除了系統更新，必寫「定期做<strong>離線／異地備份（Offline / Offsite Backup）</strong>」，就算中招也可直接還原不交贖金！'
+        ],
+        chant: '病毒要宿主，蠕蟲自動爬，木馬偽裝不複製，勒索加密要贖金；DDoS 靠殭屍網塞爆伺服器；公用 Wi-Fi 防中間人！',
+        examples: [
+          {
+            q: '【例題 1 — Virus vs Worm（2 分）】指出電腦病毒與電腦蠕蟲在傳播方式上的兩個主要分別。',
+            ms: '(1) 病毒必須依附宿主檔案存在與傳播，蠕蟲是獨立程式無須宿主（1 分）；(2) 病毒通常須用戶互動（開啟檔案）才啟動，蠕蟲可利用網絡漏洞自動散播（1 分）。'
+          },
+          {
+            q: '【例題 2 — 防勒索軟件（2 分）】除安裝防毒軟件外，提出兩項減低診所中勒索軟件損失的措施。',
+            ms: '(1) 定期進行離線／異地備份，檔案被加密時仍可還原而無須付贖金（1 分）；(2) 定期更新作業系統及軟件保安修補程式（Patches），修補漏洞防入侵（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C4.2',
+        unit: 'C4 互聯網威脅與網絡保安',
+        title: '網絡保安防禦（防火牆、代理、對稱/非對稱加密、數碼證書與 2FA）',
+        goal: '(1) 區分防火牆與代理伺服器；(2) 徹底掌握對稱 vs 非對稱加密、數碼簽署與數碼證書；(3) 掌握 2FA 三要素跨類別原則。',
+        points: [
+          '<strong>防火牆（Firewall）</strong>：按預設規則（IP、埠號、協定）<strong>過濾進出網絡數據包</strong>，擋住未授權存取（注意：不能清除硬碟已有病毒！）。',
+          '<strong>代理伺服器（Proxy Server）三大功能</strong>：① <strong>快取（Caching）</strong>常用網頁加速省頻寬；② <strong>內容過濾</strong>封鎖不當網站；③ <strong>隱藏內部真實 IP</strong>。',
+          '<strong>數碼證書（Digital Certificate）</strong>：由受信任第三方<strong>核證機關（CA）</strong>簽發，內含域名、網站公鑰、有效期及 CA 簽署，用以<strong>驗證網站真實身份</strong>。',
+          '<strong>數碼簽署（Digital Signature）</strong>：用<strong>發送方私鑰</strong>加密文件摘要，收方用<strong>發送方公鑰</strong>驗證 → 確保<strong>身份驗證、數據完整性、不可否認性</strong>。',
+          '<strong>雙重認證（2FA）三要素（必須跨兩類！）</strong>：① 所知（密碼/PIN）；② 所有（手機 OTP/保安編碼器）；③ 所屬特徵（指紋/Face ID）。'
+        ],
+        tables: [
+          {
+            title: '對稱加密 vs 非對稱加密（5** 必考大題）',
+            headers: ['比較項目', '對稱加密（Symmetric）', '非對稱加密（Asymmetric）'],
+            rows: [
+              ['密鑰數目', '<strong>同一條密鑰</strong>同時加密及解密', '<strong>一對密鑰</strong>：公開密鑰（Public）＋私人密鑰（Private）'],
+              ['保密運作', '收發雙方須持同一密鑰', '用<strong>接收方公鑰加密</strong> → 只有<strong>接收方私鑰</strong>能解密'],
+              ['運算速度', '<strong>極快</strong>，適合加密大量數據', '<strong>較慢</strong>，適合加密少量數據（如交收對稱密鑰）'],
+              ['主要缺點', '<strong>密鑰分發困難</strong>（傳送密鑰易被截獲）', '運算開銷大，不宜直接加密海量數據'],
+              ['HTTPS 混合應用', '先用<strong>非對稱加密</strong>安全交收一次性對稱 Session Key，之後全程改用<strong>對稱加密</strong>高速傳網頁！', '—']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：弄混非對稱加密哪把密鑰加密／解密</strong> — <strong>保密</strong>＝對方公鑰鎖、對方私鑰開；<strong>數碼簽署</strong>＝自己私鑰簽、自己公鑰驗！',
+          '<strong>陷阱 2：密碼 + 保安問題 ≠ 2FA！</strong> — 兩者同屬「你所知道的（Something you know）」，必須跨兩類（如密碼＋手機 OTP）才算 2FA！'
+        ],
+        chant: '對稱一鑰快但難分發，非對稱兩鑰慢但安全；保密「對方公鎖私開」，簽署「自己私簽公驗」；2FA 要跨兩類才算數！',
+        examples: [
+          {
+            q: '【例題 1 — 非對稱保密（2 分）】甲公司用非對稱加密傳機密合約給乙公司，說明雙方應分別用哪條密鑰加密及解密。',
+            ms: '甲公司使用<strong>乙公司的公開密鑰（Public Key）</strong>加密（1 分）；乙公司使用<strong>乙公司自己的私人密鑰（Private Key）</strong>解密（1 分）。'
+          },
+          {
+            q: '【例題 2 — 2FA 判斷（2 分）】銀行要求輸入密碼再答「母親姓氏」，這是否屬 2FA？解釋。',
+            ms: '不是（1 分）。因密碼與保安問題同屬「用戶所知道的資訊（Something you know）」同一類別；2FA 必須結合兩種不同類別認證因素（如密碼＋手機 OTP 或指紋）（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C5.1',
+        unit: 'C5 5** 壓軸補遺',
+        title: '數據傳輸計算（MB ↔ Mbps）、線路 vs 分組交換與 CSMA/CD vs CA',
+        goal: '(1) 100% 準確計算檔案傳輸時間（必乘 8！）；(2) 區分頻寬與吞吐量、線路與分組交換；(3) 掌握串行/並行傳輸與 CSMA/CD vs CA。',
+        interactive: 'c51-lab',
+        points: [
+          '<strong>頻寬（Bandwidth）vs 吞吐量（Throughput）</strong>：頻寬是理論最高速率；吞吐量是受擠塞、干擾及標頭開銷後的<strong>實際有效速率</strong>（吞吐量永遠 ≤ 頻寬）。',
+          '<strong>串行（Serial）vs 並行（Parallel）</strong>：串行逐個 bit 傳，抗干擾強、無訊號偏斜（Skew），適合長距離與現代高速介面（USB、SATA、光纖、乙太網）；並行多線齊傳易失真已淘汰。',
+          '<strong>多工（Multiplexing）</strong>：讓多條獨立訊號共用同一實體線路（如一條光纖同時傳寬頻＋電視＋電話），省鋪線成本。',
+          '<strong>CSMA/CD vs CSMA/CA</strong>：<strong>CSMA/CD（碰撞偵測）</strong>用於有線乙太網，撞完發阻塞訊號並等隨機退避時間重傳；<strong>CSMA/CA（碰撞避免）</strong>用於 Wi-Fi，因無線不能邊發邊偵測碰撞，故發前先等或用 RTS/CTS 預約。'
+        ],
+        tables: [
+          {
+            title: '線路交換（Circuit Switching）vs 分組交換（Packet Switching）',
+            headers: ['比較項目', '線路交換（傳統固網電話）', '分組交換（互聯網）'],
+            rows: [
+              ['通道使用', '預先建立<strong>專屬實體通道</strong>全程獨佔', '切包動態<strong>多用戶共用頻寬</strong>'],
+              ['延遲與順序', '延遲固定，<strong>必定按序到達</strong>', '延遲會波動，可能不同路徑及亂序到達'],
+              ['頻寬效率', '較低（靜音時線路被白白霸佔）', '<strong>極高</strong>（閒置頻寬讓給其他用戶）'],
+              ['容錯能力', '較低（路線一斷即斷線）', '<strong>極高</strong>（路由器自動繞道、只重傳漏包）']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：忘記 MB × 8 轉 Mbits！</strong> — 100 MB 經 100 Mbps 下載是 <code>100 × 8 ÷ 100 = 8 秒</code>，絕對不是 1 秒！'
+        ],
+        chant: '算時間必「B 乘 8 變 b」；單工單向、半雙工輪流、全雙工同時；有線 CD 撞完重傳、無線 CA 預先避撞！',
+        examples: [
+          {
+            q: '【例題 — 傳輸時間計算（2 分）】500 MB 影片以實際吞吐量 100 Mbps 上載（按十進制 1 MB = 10⁶ B）。計算所需最短秒數。',
+            ms: '檔案大小（bits）= <code>500 × 8 = 4000 Mbits</code>（1 分）；所需時間 = <code>4000 ÷ 100 = 40 秒</code>（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C5.2',
+        unit: 'C5 5** 壓軸補遺',
+        title: '網頁多媒體圖片格式、VPN、CAPTCHA 與 HTTPS 證書驗證 4 步驟',
+        goal: '(1) 精準為網頁選擇 JPEG / PNG / GIF / WebP / SVG；(2) 掌握 VPN、CAPTCHA 及瀏覽器驗證 HTTPS 證書 4 步驟。',
+        points: [
+          '<strong>VPN（虛擬私人網絡）</strong>：在公用網上建立<strong>加密隧道（Encrypted Tunnel）</strong>，加密所有傳輸數據並隱藏真實 IP，防公用 Wi-Fi 中間人攻擊。',
+          '<strong>CAPTCHA（驗證碼）</strong>：區分人類與自動化程式（Bots），防暴力破解、垃圾註冊及自動搶票。',
+          '<strong>瀏覽器驗證 HTTPS 數碼證書 4 步驟</strong>：① 接收網站數碼證書 → ② 核對<strong>域名一致</strong>及在<strong>有效期內</strong> → ③ 用瀏覽器內置受信任 <strong>CA 公鑰</strong>驗證證書上的 CA 數碼簽署 → ④ 驗證通過後才用網站公鑰安全交換對稱 Session Key。'
+        ],
+        tables: [
+          {
+            title: '網頁五大圖片格式 5** 比較',
+            headers: ['格式', '壓縮方式', '透明', '動畫', '最佳應用場景'],
+            rows: [
+              ['<strong>JPEG / JPG</strong>', '有損（Lossy）', '❌', '❌', '色彩豐富的<strong>真實相片</strong>（檔案細、載入快）'],
+              ['<strong>PNG</strong>', '無損（Lossless）', '✅（半透明）', '❌', '<strong>校徽 Logo、圖示、截圖</strong>（線條銳利需透明）'],
+              ['<strong>GIF</strong>', '無損（限 256 色）', '✅（全透明）', '✅', '簡單動態圖示、低色彩貼圖'],
+              ['<strong>WebP</strong>', '有損／無損皆可', '✅', '✅', '現代網頁首選，同等畫質比 JPEG/PNG 更細'],
+              ['<strong>SVG</strong>', '向量（XML 代碼）', '✅', '✅', '標誌與圖表，<strong>無限放大絕不失真</strong>，極適合 RWD']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：為何網頁相片不用 BMP？</strong> — 無壓縮檔案過大，耗頻寬大幅拖慢網頁載入；用 <strong>JPEG</strong>（有損壓縮）可在肉眼難覺分別下大幅縮小體積。'
+        ],
+        chant: '相片 JPEG、透明 Logo 用 PNG、簡單動圖 GIF、無限放大不鋸齒用 SVG；VPN 建加密隧道藏 IP！',
+        examples: [
+          {
+            q: '【例題 — 圖片格式配對（2 分）】網站要放 (a) 運動會大合照相片；(b) 須疊在深色背景上的透明校徽。分別應選哪種格式？',
+            ms: '(a) <strong>JPEG</strong>（有損壓縮適合色彩豐富相片，減小檔案加快載入）（1 分）；(b) <strong>PNG</strong> 或 <strong>SVG</strong>（支援透明背景且無損／向量不失真）（1 分）。'
+          }
+        ]
+      },
+      {
+        id: 'C5.3',
+        unit: 'C5 5** 壓軸補遺',
+        title: '網頁寄存、SEO、電子商貿、VoIP 與數碼足跡（無痕模式陷阱）',
+        goal: '(1) 比較共用／專用／雲端寄存；(2) 掌握 SEO 5 大策略；(3) 區分電商模式、同步/非同步通訊（VoIP）與無痕模式迷思。',
+        points: [
+          '<strong>SEO 搜尋引擎優化 5 大策略</strong>：① 善用語意標籤（<code>&lt;title&gt;</code>、<code>&lt;meta description&gt;</code>、<code>&lt;h1&gt;</code>）；② 圖片加 <code>alt</code>；③ 採用響應式設計（RWD）與加快載入；④ 啟用 HTTPS；⑤ 優質原創內容與權威反向連結（Backlinks）。',
+          '<strong>電子商貿模式</strong>：<strong>B2C</strong>（HKTVmall）、<strong>B2B</strong>（批發對零售）、<strong>C2C</strong>（Carousell 二手）、<strong>O2O</strong>（網上訂餐／買飛再到實體店消費）。',
+          '<strong>同步 vs 非同步與 VoIP</strong>：同步須雙方同時在線（Zoom、VoIP 網絡電話）；非同步無須同時在線（電郵、論壇）。VoIP 優點是長途極便宜／免費；缺點是高度依賴穩定網絡與電力。',
+          '<strong>主動 vs 被動數碼足跡</strong>：主動＝刻意發佈的貼文相片；被動＝不知不覺被記下的 IP、瀏覽紀錄、廣告 Cookie、GPS 定位。'
+        ],
+        tables: [
+          {
+            title: '三大網頁寄存（Web Hosting）方案比較',
+            headers: ['方案', '特點', '優點', '缺點與場景'],
+            rows: [
+              ['<strong>共用寄存（Shared）</strong>', '多網站共用同一實體伺服器資源', '成本最低、免維護硬件', '受同機其他網站拖累；適合個人網誌／小站'],
+              ['<strong>專用伺服器（Dedicated）</strong>', '獨佔整部實體伺服器', '極高效能、完全控制、高保安', '租金與維護成本極高；適合大企業／銀行'],
+              ['<strong>雲端寄存（Cloud）</strong>', '部署於多部互聯雲端虛擬機', '<strong>彈性擴充</strong>、按量付費、無單點故障', '流量暴增時費用急升；適合大電商／搶飛網']
+            ]
+          }
+        ],
+        traps: [
+          '<strong>陷阱 1：無痕模式（Incognito）真的匿名嗎？</strong> — <strong>錯！</strong>無痕模式只在關閉後清除<strong>本機</strong>瀏覽紀錄與 Cookie，<strong>完全不會隱藏 IP</strong>！你的 ISP、學校網管及目標網站依然看得到！要加密並隱藏 IP 必須用 <strong>VPN</strong>！'
+        ],
+        chant: '共用便宜、專用貴、雲端彈性防當機；無痕只清本機不藏 IP，真正隱身必用 VPN！',
+        examples: [
+          {
+            q: '【例題 — 無痕模式迷思（2 分）】小明在學校電腦室開無痕模式逛遊戲網，以為學校網管不知情。是否正確？解釋。',
+            ms: '不正確（1 分）。無痕模式只阻止本機電腦儲存瀏覽紀錄及 Cookie，但網絡流量仍須經學校路由器／代理伺服器與防火牆，故網管及 ISP 仍可追蹤紀錄（1 分）。'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. FLASHCARDS (30 HIGH-FREQUENCY 5** CARDS)
+    // =========================================================================
+    const FLASHCARDS = [
+      { unit: 'C1.3', q: '【C1.3】家裡那個插滿天線的「Wi-Fi 路由器」，其實是哪三個網絡部件合體？', a: '<strong>Router（路由器）＋ Switch（交換器）＋ AP（無線存取點）</strong>三合一！所以在學校機房或 DSE 考題會分開獨立出現。' },
+      { unit: 'C1.3', q: '【C1.3】從外部寬頻線入戶到電腦／手機，六大部件的正確排隊順序是？', a: 'ISP 外部線路 → <strong>Modem</strong>（數模轉換）→ <strong>Router</strong>（跨網認 IP）→ <strong>Switch</strong>（LAN 內認 MAC）→ <strong>AP</strong>（發 Wi-Fi）／裝置 <strong>NIC</strong>。' },
+      { unit: 'C1.3', q: '【C1.3】Hub（集線器）與 Switch（交換器）最核心的三大分別？', a: '① Hub 不懂認 MAC 位址，<strong>廣播</strong>給所有埠；Switch 讀<strong>目的 MAC 位址</strong>只送往目標埠。<br>② Switch 每埠獨享頻寬，大大減少<strong>數據碰撞（Collision）</strong>，更快。<br>③ Switch 非目標機收不到數據，<strong>保安性更高</strong>。' },
+      { unit: 'C1.3', q: '【C1.3】Switch 與 Router 的兩大分別（範圍＋位址）？', a: '<strong>Switch</strong>：連接<strong>同一個 LAN 內</strong>多部裝置，靠 <strong>MAC 位址</strong>轉發訊框（Frames）。<br><strong>Router</strong>：連接<strong>兩個或以上不同網絡（LAN ↔ WAN）</strong>，靠 <strong>IP 位址</strong>及路由表轉發數據包（Packets）。' },
+      { unit: 'C1.3', q: '【C1.3】Modem（調制解調器）的兩大作用是什麼？', a: '<strong>調變（Modulation）</strong>：電腦數碼訊號 → 線路模擬訊號；<br><strong>解調（Demodulation）</strong>：線路模擬訊號 → 電腦數碼訊號。（光纖則由 ONT 光貓作光電轉換）' },
+      { unit: 'C1.3', q: '【C1.3】學校走廊天花板的白色圓盤是什麼裝置？有什麼作用？', a: '<strong>無線存取點（AP, Wireless Access Point）</strong>。透過背後的有線網線連去 Switch，將有線 LAN 訊號轉成無線 Wi-Fi 訊號，擴大覆蓋範圍。' },
+      { unit: 'C1.3', q: '【C1.3】網絡介面卡（NIC）上出廠燒錄了什麼全球唯一的資料？', a: '<strong>48-bit MAC 位址（實體位址）</strong>，讓裝置能接入網絡並供 Switch 識別。' },
+      { unit: 'C1.3', q: '【C1.3】光纖（Optical Fibre）相比雙絞線（UTP）的三大必背優勢？', a: '① 頻寬極高、傳輸速度極快；<br>② 訊號衰減極低，支援極長距離（數十公里）；<br>③ <strong>完全不受電磁干擾（EMI）</strong>，且極難竊聽。' },
+      { unit: 'C1.1', q: '【C1.1】星形拓撲（Star）最大的優點與最大的風險（單點故障）？', a: '優點：單一電腦或電纜故障不影響其他裝置，易於排錯擴充。<br>風險：<strong>中央交換器（Switch）故障會令整個網絡癱瘓</strong>。' },
+      { unit: 'C1.2', q: '【C1.2】為何用 BitTorrent（P2P）分發大型檔案比單靠網頁伺服器好？', a: '① 減輕公司中央伺服器頻寬負荷及硬件成本；<br>② 每個用戶同時上載碎片，<strong>參與人數越多下載速度反而越快</strong>。' },
+      { unit: 'C1.4', q: '【C1.4】分組交換（Packet Switching）每個數據包標頭必載哪三項資料？', a: '① 來源及目的 <strong>IP 位址</strong>；② <strong>序號（Sequence Number）</strong>（重組用）；③ <strong>錯誤檢查碼（Checksum）</strong>（檢錯重傳用）。' },
+      { unit: 'C1.4', q: '【C1.4】TCP vs UDP：視像直播和網上銀行各應選哪一個？', a: '網上銀行用 <strong>TCP</strong>（面向連線、保證完整按序到達、漏包自動重傳）；<br>視像直播／遊戲用 <strong>UDP</strong>（無連線、極快低延遲、容許少量掉幀不重傳）。' },
+      { unit: 'C1.4', q: '【C1.4】速背 7 大協定預設埠號：HTTP、HTTPS、FTP、SMTP、DNS、POP3、IMAP', a: 'HTTP <code>80</code> ｜ HTTPS <code>443</code> ｜ FTP <code>21</code> ｜ SMTP <code>25</code> ｜ DNS <code>53</code> ｜ POP3 <code>110</code> ｜ IMAP <code>143</code>。' },
+      { unit: 'C1.4', q: '【C1.4】收電郵時 POP3 與 IMAP 的核心差異？', a: '<strong>POP3</strong>：下載至本機後預設從伺服器刪除（適合單機）；<br><strong>IMAP</strong>：郵件與已讀狀態保留於伺服器，<strong>支援多裝置即時同步</strong>。' },
+      { unit: 'C1.5', q: '【C1.5】輸入域名上不了網，但直接輸入 IP 位址卻能連上，是哪裡壞了？', a: '<strong>DNS（網域名稱系統）伺服器故障</strong>！因連線正常，只是無法將網域名稱解析為 IP 位址。' },
+      { unit: 'C1.5', q: '【C1.5】IPv4 與 IPv6 的位元長度與格式分別是什麼？', a: '<strong>IPv4</strong>：32-bit，4 組十進制（0–255）點分隔；<br><strong>IPv6</strong>：128-bit，8 組 4 位十六進制冒號分隔（解決 IPv4 耗盡問題）。' },
+      { unit: 'C1.5', q: '【C1.5】多台電腦在 LAN 用私人 IP（如 192.168.1.x），如何共用一個公用 IP 上網？', a: '透過路由器的 <strong>NAT（網絡位址轉換）</strong>功能，既節省 IPv4 位址，亦隱藏內部裝置提升保安。' },
+      { unit: 'C2.1', q: '【C2.1】一句分清 IaaS、PaaS、SaaS？', a: '<strong>IaaS</strong> 租虛擬硬件（如 AWS EC2）；<br><strong>PaaS</strong> 租開發部署平台（如 Vercel / App Engine）；<br><strong>SaaS</strong> 租現成軟件開瀏覽器直接用（如 Google Docs）。' },
+      { unit: 'C2.2', q: '【C2.2】串流影片為何需要緩衝區（Buffer）？', a: '預先下載未來數秒影音數據存入緩衝區，以<strong>抵銷網絡速度短暫波動</strong>，確保播放流暢。' },
+      { unit: 'C2.2', q: '【C2.2】向 500 名家長群發電郵，為何必須用 Bcc 而非 Cc？', a: '<strong>Bcc（密件副本）</strong>隱藏其他收件人電郵地址，保障個人資料私隱，防止電郵外洩遭濫發垃圾郵件。' },
+      { unit: 'C3.1', q: '【C3.1】HTML <img> 標籤的 alt 屬性哪兩大用途年年必考？', a: '① 圖片無法載入時顯示替代文字；<br>② 配合<strong>螢幕閱讀器（Screen Reader）</strong>向視障人士朗讀內容，提升無障礙瀏覽。' },
+      { unit: 'C3.2', q: '【C3.2】使用外部 CSS（External CSS）的兩個 5** 得分好處？', a: '① 統一全站風格，修改單一 CSS 檔即可同步更新所有網頁（極易維護）；<br>② 瀏覽器可<strong>快取（Cache）</strong>該檔案，減少重複下載加快載入速度。' },
+      { unit: 'C3.2', q: '【C3.2】CSS 選擇器優先權由高至低排列？', a: '<strong>行內樣式（Inline）&gt; ID（#）&gt; Class（.）&gt; 標籤（Element）</strong>。' },
+      { unit: 'C4.1', q: '【C4.1】一秒區分病毒（Virus）、蠕蟲（Worm）與木馬（Trojan）？', a: '<strong>病毒</strong>：要宿主檔案＋要人執行＋會複製；<br><strong>蠕蟲</strong>：無須宿主＋自動經網絡複製；<br><strong>木馬</strong>：偽裝合法軟件＋<strong>不會自我複製</strong>。' },
+      { unit: 'C4.1', q: '【C4.1】DDoS 攻擊是如何運作的？', a: '黑客控制大量受感染電腦組成<strong>殭屍網絡（Botnet）</strong>，同時向目標伺服器發送海量虛假請求，耗盡頻寬與資源令合法用戶無法存取。' },
+      { unit: 'C4.2', q: '【C4.2】非對稱加密中，「保密傳送」和「數碼簽署」分別使用哪把密鑰？', a: '<strong>保密</strong>：用<strong>接收方公鑰加密</strong> → <strong>接收方私鑰解密</strong>；<br><strong>數碼簽署</strong>：用<strong>發送方私鑰簽署</strong> → <strong>發送方公鑰驗證</strong>。' },
+      { unit: 'C4.2', q: '【C4.2】「密碼＋保安問題」算不算雙重認證（2FA）？', a: '<strong>不算！</strong>因兩者同屬「你所知道的（Something you know）」。2FA 必須跨兩類因素（如密碼＋手機 OTP 或指紋）。' },
+      { unit: 'C5.1', q: '【C5.1】計算 100 MB 檔案經 100 Mbps 寬頻下載的最短時間？', a: '先乘 8 轉 bits：<code>100 MB × 8 = 800 Mbits</code>；<br>時間 = <code>800 ÷ 100 = 8 秒</code>！（千萬不要答 1 秒！）' },
+      { unit: 'C5.2', q: '【C5.2】網頁要放透明校徽、相片、無限放大圖示，各應用哪種格式？', a: '真實相片 → <strong>JPEG</strong>；透明校徽 → <strong>PNG</strong>；無限放大不失真圖示 → <strong>SVG</strong>（向量圖）。' },
+      { unit: 'C5.3', q: '【C5.3】瀏覽器「無痕模式（Incognito）」能防止學校網管或 ISP 追蹤你嗎？', a: '<strong>不能！</strong>無痕模式只清除本機瀏覽紀錄及 Cookie，完全不隱藏 IP；要隱藏 IP 並加密流量必須用 <strong>VPN</strong>！' }
+    ];
+
+    // =========================================================================
+    // 4. QUIZ BANK (20 HKDSE-STYLE MCQs)
+    // =========================================================================
+    const QUIZ_BANK = [
+      {
+        id: 'Q1', tag: 'C1.3 六大部件',
+        q: '學校電腦室將舊有的集線器（Hub）全面升級為交換器（Switch）。以下哪項最準確解釋此舉帶來的改善？',
+        opts: ['A. Switch 利用 IP 位址選擇跨網絡最佳路徑', 'B. Switch 讀取目的 MAC 位址只發送數據至目標連接埠，減少碰撞並提升保安', 'C. Switch 可把模擬電話訊號轉換成數碼訊號', 'D. Switch 內置 Wi-Fi 天線可直接讓所有平板無線上網'],
+        ans: 1,
+        exp: 'Switch 運作於同一 LAN 內，根據<strong>目的 MAC 位址</strong>精準轉發訊框（非廣播），大大減少數據碰撞（Collision）並防止非目標裝置竊聽。'
+      },
+      {
+        id: 'Q2', tag: 'C1.3 六大部件',
+        q: '你走進圖書館，看見天花板掛著一個發藍光的白色圓盤，背後插著一條有線網線連去機房，令手機收到 Wi-Fi。該圓盤是什麼裝置？',
+        opts: ['A. 調制解調器（Modem）', 'B. 集線器（Hub）', 'C. 無線存取點（Access Point / AP）', 'D. 網絡介面卡（NIC）'],
+        ans: 2,
+        exp: '天花板圓盤是 <strong>AP（無線存取點）</strong>，負責將有線 LAN 訊號轉換成無線 Wi-Fi 訊號以擴大覆蓋範圍。'
+      },
+      {
+        id: 'Q3', tag: 'C1.3 六大部件',
+        q: '在一個完整的企業網絡中，從外部互聯網（ISP）連接到室內有線電腦的正確次序是？',
+        opts: ['A. ISP → Switch → Router → Modem → 電腦 NIC', 'B. ISP → Modem → Router → Switch → 電腦 NIC', 'C. ISP → Router → AP → Modem → 電腦 NIC', 'D. ISP → Hub → Modem → Router → 電腦 NIC'],
+        ans: 1,
+        exp: '口訣 <strong>I → M → R → S → N</strong>：先由 Modem 轉換外部線路訊號，再由 Router 負責 LAN ↔ WAN 跨網路由，再經 Switch 分流至各部電腦的 NIC。'
+      },
+      {
+        id: 'Q4', tag: 'C1.3 六大部件',
+        q: '以下哪項關於「家用多合一 Wi-Fi 路由器」的描述是正確的？',
+        opts: ['A. 它把 Router、Switch 及 Access Point 三種功能整合於一部裝置內', 'B. 它一定包含電腦的 NIC', 'C. 它只使用 MAC 位址而完全不使用 IP 位址', 'D. 它與 Hub 一樣會把所有數據廣播至互聯網'],
+        ans: 0,
+        exp: '一般家用無線路由器把 <strong>Router + Switch（背後數個 LAN 埠）+ AP（天線發 Wi-Fi）</strong>三合一。'
+      },
+      {
+        id: 'Q5', tag: 'C1.3 六大部件',
+        q: '某銀行大樓機房與 5 公里外的數據中心之間須鋪設不受電磁干擾（EMI）且極高速的專線，最適合採用哪種傳輸媒介？',
+        opts: ['A. 非屏蔽雙絞線（UTP Cat 6）', 'B. 同軸電纜（Coaxial Cable）', 'C. 光導纖維（Optical Fibre）', 'D. 藍牙（Bluetooth）'],
+        ans: 2,
+        exp: '光纖以光脈衝傳輸，支援數十公里超長距離、極高頻寬，且<strong>完全不受電磁干擾（EMI）</strong>；UTP 有效距離僅約 100 米。'
+      },
+      {
+        id: 'Q6', tag: 'C1.3 六大部件',
+        q: '每張網絡介面卡（NIC）出廠時在硬件上燒錄了哪一個全球唯一的識別編號？',
+        opts: ['A. 32 位元 IPv4 位址', 'B. 48 位元 MAC 位址', 'C. DNS 網域名稱', 'D. TCP 埠號'],
+        ans: 1,
+        exp: '每張 NIC 皆具出廠燒錄、全球唯一且固定的 <strong>48-bit MAC 位址</strong>（實體位址）。'
+      },
+      {
+        id: 'Q7', tag: 'C1.1 網絡分類',
+        q: '關於星形拓撲（Star Topology），以下哪項陳述正確？',
+        opts: ['A. 所需電纜長度是所有拓撲中最短的', 'B. 任何一台電腦故障都會令整個網絡癱瘓', 'C. 中央交換器（Switch）一旦故障，整個網絡便會癱瘓', 'D. 不會出現單點故障問題'],
+        ans: 2,
+        exp: '星形拓撲個別電腦或線路故障不影響其他裝置，但<strong>中央交換器是其單點故障（Single Point of Failure）</strong>。'
+      },
+      {
+        id: 'Q8', tag: 'C1.2 網絡架構',
+        q: '遊戲公司發佈 50 GB 免費更新檔時，採用 BitTorrent（P2P）分發的主要好處是什麼？',
+        opts: ['A. 檔案集中存放在單一伺服器，更易統一管理權限', 'B. 大幅減輕公司中央伺服器的頻寬負荷，且參與人數越多下載越快', 'C. 確保數據不會被任何第三方看到，保安性高於 Client-Server', 'D. 無須任何互聯網連線即可下載'],
+        ans: 1,
+        exp: 'BT 屬 P2P 架構，各用戶同時下載及上載不同碎片，可減輕公司伺服器負擔並隨參與人數增加而提速。'
+      },
+      {
+        id: 'Q9', tag: 'C1.4 通訊協定',
+        q: '陳先生希望在手機、平板及公司電腦查閱同一個工作電郵帳戶，而且在手機刪除的郵件要即時同步到電腦。接收郵件應選用哪個協定？',
+        opts: ['A. SMTP', 'B. POP3', 'C. IMAP', 'D. FTP'],
+        ans: 2,
+        exp: '<strong>IMAP</strong> 將郵件及狀態（已讀／刪除）保留在伺服器並多裝置同步；POP3 預設下載後刪除，SMTP 只負責發送。'
+      },
+      {
+        id: 'Q10', tag: 'C1.4 分組交換',
+        q: '在分組交換（Packet Switching）過程中，接收端如何把可能亂序到達的數據包重新還原成正確檔案？',
+        opts: ['A. 依據每個數據包的抵達先後次序直接拼接', 'B. 依據數據包標頭內的序號（Sequence Number）重新排列', 'C. 要求路由器規定所有數據包必須走同一條路線', 'D. 利用 MAC 位址排序'],
+        ans: 1,
+        exp: '各數據包獨立路由可能亂序到達，接收端全靠標頭內的<strong>序號（Sequence Number）</strong>正確重組。'
+      },
+      {
+        id: 'Q11', tag: 'C1.5 IP 與 DNS',
+        q: '公司全體員工輸入 www.hkeaa.edu.hk 無法開啟網頁，但直接輸入該網站 IP 位址卻可正常載入。最可能是哪項服務故障？',
+        opts: ['A. DHCP 伺服器', 'B. DNS 伺服器', 'C. 網頁伺服器本身', 'D. 員工電腦的 NIC'],
+        ans: 1,
+        exp: 'DSE 經典題！直接打 IP 連得到代表網絡和網頁伺服器均正常，純粹是 <strong>DNS 無法將域名解析成 IP</strong>。'
+      },
+      {
+        id: 'Q12', tag: 'C1.5 IP 與 DNS',
+        q: '以下哪一個是無效（Invalid）的 IPv4 位址？',
+        opts: ['A. 192.168.0.1', 'B. 10.255.0.12', 'C. 172.16.256.5', 'D. 8.8.8.8'],
+        ans: 2,
+        exp: 'IPv4 每組十進制數必須介乎 <strong>0 至 255</strong>，<code>256</code> 超出 8 位元上限，故無效！'
+      },
+      {
+        id: 'Q13', tag: 'C2.1 雲端服務',
+        q: '某初創團隊無須自行安裝作業系統與數據庫軟件，只需專注把編寫好的網頁程式碼上傳至雲端平台即可運作。他們使用的是哪種服務模式？',
+        opts: ['A. IaaS', 'B. PaaS', 'C. SaaS', 'D. LAN'],
+        ans: 1,
+        exp: '服務商提供硬件＋作業系統＋運行環境，用戶只管理自己寫的程式碼與數據，正是 <strong>PaaS（平台即服務）</strong>。'
+      },
+      {
+        id: 'Q14', tag: 'C2.2 串流與電郵',
+        q: '學校向 600 名校友群發周年晚宴邀請電郵，為免校友電郵地址互相外洩，應把 600 個電郵地址填入哪一欄？',
+        opts: ['A. To（收件人）', 'B. Cc（副本）', 'C. Bcc（密件副本）', 'D. Subject（主旨）'],
+        ans: 2,
+        exp: '<strong>Bcc（密件副本）</strong>會隱藏其他收件人的電郵地址，保障私隱及防垃圾郵件。'
+      },
+      {
+        id: 'Q15', tag: 'C3.1 HTML 網頁',
+        q: '為 <img> 標籤加上 alt 屬性，以下哪項是 DSE Marking Scheme 最核心的兩個得分理由？',
+        opts: ['A. 加快圖片下載速度並壓縮檔案大小', 'B. 當圖片無法載入時顯示替代文字，並協助視障人士用螢幕閱讀器理解內容', 'C. 讓圖片自動變成超連結', 'D. 防止圖片被用戶右鍵下載'],
+        ans: 1,
+        exp: '<code>alt</code> 兩大必背用途：① 斷圖時顯示替代文字；② 支援視障人士螢幕閱讀器（Web Accessibility）。'
+      },
+      {
+        id: 'Q16', tag: 'C3.2 CSS 樣式',
+        q: '若同一個段落 <p id="intro" class="note" style="color:red;"> 同時被外部 CSS、#intro、.note 及行內樣式設定不同顏色，瀏覽器最終會顯示哪一種？',
+        opts: ['A. 外部 CSS 的顏色', 'B. .note（Class）的顏色', 'C. #intro（ID）的顏色', 'D. 行內樣式（Inline）的紅色'],
+        ans: 3,
+        exp: 'CSS 優先權：<strong>行內樣式（Inline）&gt; ID（#）&gt; Class（.）&gt; 標籤</strong>，故顯示行內設定的紅色。'
+      },
+      {
+        id: 'Q17', tag: 'C4.1 惡意軟件',
+        q: '哪一種惡意軟件「無須依附宿主檔案、無須用戶點擊」，能自動利用網絡漏洞在電腦之間自我複製散播？',
+        opts: ['A. 電腦病毒（Virus）', 'B. 電腦蠕蟲（Worm）', 'C. 特洛伊木馬（Trojan Horse）', 'D. 間諜軟件（Spyware）'],
+        ans: 1,
+        exp: '<strong>蠕蟲（Worm）</strong>是獨立程式，無須宿主亦無須人為執行即可經網絡自動散播。'
+      },
+      {
+        id: 'Q18', tag: 'C4.2 加密與保安',
+        q: 'Alice 想利用非對稱加密傳送機密檔案給 Bob，確保只有 Bob 能讀取內容。Alice 和 Bob 應分別使用哪條密鑰？',
+        opts: ['A. Alice 用自己的私鑰加密；Bob 用 Alice 的公鑰解密', 'B. Alice 用 Bob 的公鑰加密；Bob 用 Bob 自己的私鑰解密', 'C. Alice 用自己的公鑰加密；Bob 用 Bob 的公鑰解密', 'D. Alice 和 Bob 使用同一條對稱密鑰'],
+        ans: 1,
+        exp: '口訣「<strong>保密用對方公鑰鎖、對方私鑰開</strong>」！只有 Bob 擁有自己的私鑰，才能確保其他人無法解密。'
+      },
+      {
+        id: 'Q19', tag: 'C5.1 數據計算',
+        q: '透過實際吞吐量為 50 Mbps 的寬頻下載一個 250 MB 的檔案（按 1 MB = 10⁶ Bytes，1 Mbps = 10⁶ bps 計算），理論上最少需要多少秒？',
+        opts: ['A. 5 秒', 'B. 20 秒', 'C. 40 秒', 'D. 80 秒'],
+        ans: 2,
+        exp: '先乘 8 轉 bits：<code>250 MB × 8 = 2000 Mbits</code>；所需時間 = <code>2000 ÷ 50 = 40 秒</code>！切勿忘記乘 8！'
+      },
+      {
+        id: 'Q20', tag: 'C5.3 數碼足跡',
+        q: '學生在學校電腦室開啟瀏覽器的「無痕模式（Incognito Mode）」瀏覽外部網站。以下哪項正確？',
+        opts: ['A. 學校網絡管理員完全無法得知該電腦瀏覽過哪些網站', 'B. 用戶的 IP 位址會自動被隱藏', 'C. 關閉視窗後本機不會保留該次瀏覽紀錄與 Cookie，但學校網管及 ISP 仍可追蹤', 'D. 所有通訊會自動改經 VPN 加密隧道'],
+        ans: 2,
+        exp: '無痕模式只清除<strong>本機</strong>紀錄與 Cookie，不會隱藏 IP；流量仍經學校路由器／防火牆，網管與 ISP 皆可見！'
+      }
+    ];
+
+
+    // Use 100% complete 64-chapter compiled curriculum (Core A 25 + Core B 12 + Core C 15 + Elective B 12)
+    if (Array.isArray(window.FULL_CHAPTERS) && window.FULL_CHAPTERS.length) {
+      CHAPTERS.length = 0;
+      CHAPTERS.push(...window.FULL_CHAPTERS);
+    }
+    if (Array.isArray(window.EDB_GAP_CHAPTERS)) {
+      window.EDB_GAP_CHAPTERS.forEach(gc => {
+        if (!CHAPTERS.some(c => c.id === gc.id)) CHAPTERS.push(gc);
+      });
+    }
+    if (Array.isArray(window.ELECTIVE_A_CHAPTERS)) {
+      window.ELECTIVE_A_CHAPTERS.forEach(ec => {
+        if (!CHAPTERS.some(c => c.id === ec.id)) CHAPTERS.push(ec);
+      });
+    }
+    const PO = { A: 0, B: 1, C: 2, EA: 3, EB: 4 };
+    CHAPTERS.sort((a, b) => {
+      if (PO[a.part] !== PO[b.part]) return (PO[a.part] ?? 9) - (PO[b.part] ?? 9);
+      return a.id.localeCompare(b.id, undefined, { numeric: true });
+    });
+    FLASHCARDS.forEach(c => { if (!c.part) c.part = 'C'; });
+    QUIZ_BANK.forEach(q => { if (!q.part) q.part = 'C'; });
+    if (Array.isArray(window.CORE_A_FLASHCARDS)) {
+      FLASHCARDS.unshift(...window.CORE_A_FLASHCARDS, ...(window.CORE_B_FLASHCARDS || []));
+    }
+    if (Array.isArray(window.CORE_A_QUIZ)) {
+      QUIZ_BANK.unshift(...window.CORE_A_QUIZ, ...(window.CORE_B_QUIZ || []));
+    }
+    FLASHCARDS.push(
+      { unit: 'A2.5', part: 'A', q: '【A2.5】偶校驗（Even Parity）的兩大局限是什麼？', a: '① 只能偵測奇數個位元出錯，<strong>同時錯 2 個（偶數個）位元無法偵測</strong>；② 只可偵錯，無法自動糾錯。' },
+      { unit: 'B3.4', part: 'B', q: '【B3.4】什麼是虛擬化（Virtualisation）？Hypervisor 的作用是？', a: '透過 Hypervisor 在單台實體伺服器上劃分多台獨立虛擬機（VM），各跑不同 OS，提升硬體利用率、隔離故障並支援快照備份。' },
+      { unit: 'C4.3', part: 'C', q: '【C4.3】增量備份（Incremental）與差異備份（Differential）在還原上的分別？', a: '增量備份須「完整備份＋之後<strong>每一次</strong>增量」；差異備份只需「完整備份＋<strong>最後一次</strong>差異」兩份，還原較快。' },
+      { unit: 'EB1.2', part: 'EB', q: '【EB1.2】HTTP GET 與 POST 提交表單的核心分別？', a: '<strong>GET</strong> 參數附於 URL 查詢字串（可見、有長度限制、適合作搜尋）；<strong>POST</strong> 參數置於請求主體（Body）（不顯示在網址、無長度限制、適合傳密碼與檔案）。' },
+      { unit: 'EB2.4', part: 'EB', q: '【EB2.4】Cookie 與 Session 在儲存位置與保安性上的核心分別？', a: '<strong>Cookie</strong> 儲存在用戶瀏覽器（易被篡改）；<strong>Session</strong> 資料儲存在伺服器，瀏覽器只存 Session ID，保安性更高。' },
+      { unit: 'EB2.5', part: 'EB', q: '【EB2.5】如何徹底防範 SQL 注入攻擊（SQL Injection）？', a: '使用<strong>參數化查詢（Prepared Statements，如 PHP <code>mysqli_prepare</code> + <code>bind_param</code>）</strong>，絕不直接把用戶輸入拼接到 SQL 字串中！' },
+      { unit: 'EB3.1', part: 'EB', q: '【EB3.1】IPv4 子網 /26 最多可容納多少台可用主機？', a: '主機位元 <code>h = 32 - 26 = 6</code>；可用主機數 = <code>2⁶ - 2 = 62</code> 台（扣 1 個網絡位址及 1 個廣播位址）。' },
+      { unit: 'A3.0', part: 'A', q: '【A3.0】要為 50 位同學編獨立二進制編號，最少需要多少位元（bits）？', a: '找最小整數 n 使 <code>2ⁿ ≥ 50</code>：<code>2⁵ = 32</code>（不夠），<code>2⁶ = 64 ≥ 50</code> → 最少需要 <strong>6 bits</strong>！' },
+      { unit: 'A3.0', part: 'A', q: '【A3.0】發佈正式通告給家長，為何選 .pdf 而非 .docx 或 .txt？', a: '<code>.pdf</code> 跨平台鎖定版面絕不跑版且較難被誤改；<code>.txt</code> 不保留排版與圖片；<code>.docx</code> 不同電腦字體可能走位。' },
+      { unit: 'B1.2b', part: 'B', q: '【B1.2b】為何標示「1 TB」的新硬碟在 Windows 裡只顯示約 931 GB？', a: '硬碟廠商按 SI 十進制計算（<code>1 TB = 10¹² Bytes</code>），作業系統按電腦二進制計算（<code>10¹² ÷ 1024³ ≈ 931.3 GiB</code>）。' },
+      { unit: 'B1.2b', part: 'B', q: '【B1.2b】位址匯流排寬 24-bit（每址 1 Byte），最大可定址多少記憶體？', a: '<code>2²⁴ Bytes = 16 × 2²⁰ Bytes = 16 MiB</code>（位址線寬度決定最大門牌總數！）。' },
+      { unit: 'C1.3b', part: 'C', q: '【C1.3b】2.4 GHz 與 5 GHz Wi-Fi 最大的分別是什麼？多 AP 漫遊怎樣設定？', a: '<strong>2.4 GHz</strong> 穿牆遠但慢又易干擾；<strong>5 GHz</strong> 極快少干擾但穿牆弱。漫遊須將所有 AP 設為<strong>相同 SSID 與密碼</strong>並錯開頻道（1/6/11）。' },
+      { unit: 'C4.4', part: 'C', q: '【C4.4】身份驗證（Authentication）與授權（Authorisation）的核心分別？', a: '<strong>身份驗證</strong>核實「你是誰」（帳密／指紋／2FA）；<strong>授權</strong>決定登入後「你有權查看或修改什麼資料」。' },
+      { unit: 'EB3.4', part: 'EB', q: '【EB3.4】三層架構（3-Tier）＋ CDN ＋ 負載平衡器各自的作用？', a: '三層分「表示層／應用層／數據層（不露公網）」；<strong>CDN</strong> 將靜態檔案就近快取降延遲；<strong>Load Balancer</strong> 分流請求防過載與單點故障。' }
+    );
+    QUIZ_BANK.push(
+      { id: 'QE1', part: 'EB', tag: 'EB1.2 HTTP', q: '用戶提交登入帳號及密碼表單時，應採用哪種 HTTP 請求方法？', opts: ['A. GET（把密碼附在網址列後）', 'B. POST（將資料置於請求主體 Body 並配合 HTTPS）', 'C. PING', 'D. FTP'], ans: 1, exp: '敏感資料（密碼）絕不可用 GET 暴露於 URL 與瀏覽紀錄，必須用 <strong>POST ＋ HTTPS</strong>。' },
+      { id: 'QE2', part: 'EB', tag: 'EB2.5 SQL 注入', q: '以下哪項是防範 SQL 注入攻擊（SQL Injection）最根本有效的方法？', opts: ['A. 只在前端用 JavaScript 檢查長度', 'B. 使用參數化查詢（Prepared Statements）分離 SQL 指令與參數資料', 'C. 把表單方法由 POST 改成 GET', 'D. 關閉 HTTPS'], ans: 1, exp: '<strong>參數化查詢（Prepared Statements）</strong>會預先編譯 SQL 結構，用戶輸入只作純數據處理，徹底杜絕 SQL 注入。' },
+      { id: 'QE3', part: 'EB', tag: 'EB3.1 子網劃分', q: '子網 192.168.10.0/26 最多可分配給多少台可用主機（Usable Hosts）？', opts: ['A. 30 台', 'B. 62 台', 'C. 64 台', 'D. 126 台'], ans: 1, exp: '<code>h = 32 - 26 = 6</code>，可用主機 = <code>2⁶ - 2 = 62</code> 台（扣網絡位址與廣播位址）。' },
+      { id: 'QE4', part: 'B', tag: 'B3.4 虛擬化', q: '在一台實體伺服器上運行多個獨立作業系統（虛擬機 VM），主要依靠哪一層軟件管理資源與隔離？', opts: ['A. 瀏覽器快取', 'B. Hypervisor（虛擬機器監視器）', 'C. 集線器（Hub）', 'D. 磁碟重組程式'], ans: 1, exp: '<strong>Hypervisor</strong> 負責將實體硬體資源抽象並分配給多台獨立虛擬機（VM）。' },
+      { id: 'QA9', part: 'A', tag: 'A3.0 位元組合', q: '某博物館有 100 件展品，現以固定長度二進制編碼為每件展品編獨立編號，最少需要多少位元（bits）？', opts: ['A. 6 bits', 'B. 7 bits', 'C. 8 bits', 'D. 100 bits'], ans: 1, exp: '<code>2⁶ = 64 &lt; 100 ≤ 128 = 2⁷</code>，故最少需要 <strong>7 bits</strong>！' },
+      { id: 'QB9', part: 'B', tag: 'B1.2b 定址與單位', q: '一部 2 GHz CPU 的單個時脈周期時間是多少納秒（ns）？（1 GHz = 10⁹ Hz）', opts: ['A. 0.5 ns', 'B. 2 ns', 'C. 5 ns', 'D. 500 ns'], ans: 0, exp: '<code>1 ÷ (2 × 10⁹) = 0.5 × 10⁻⁹ s = 0.5 納秒（ns）</code>。' },
+      { id: 'QC21', part: 'C', tag: 'C1.3b 無線漫遊', q: '學校每層走廊裝有多個無線存取點（AP），應如何設定才能讓師生在走廊走動時無縫漫遊（Roaming）不斷線？', opts: ['A. 每個 AP 設不同的 Wi-Fi 名稱（SSID）', 'B. 所有 AP 設相同 SSID 與密碼，並讓相鄰 AP 錯開頻道', 'C. 把全部 AP 改用舊式 WEP 加密', 'D. 把全部 AP 換成集線器（Hub）'], ans: 1, exp: '多 AP 無縫漫遊的秘訣是<strong>相同 SSID 與密碼</strong>，且相鄰 AP 錯開頻道（如 2.4 GHz 用 1、6、11）避免同頻干擾。' },
+      { id: 'QC22', part: 'C', tag: 'C4.4 驗證 vs 授權', q: '學生登入校網後，系統只允許他查看自己的成績，不允許修改成績或查看別班分數。這項限制屬於哪種保安機制？', opts: ['A. 身份驗證（Authentication）', 'B. 授權／存取控制（Authorisation）', 'C. 數據核對（Verification）', 'D. 奇偶校驗（Parity Check）'], ans: 1, exp: '登入核實身份是 Authentication；登入後限制「能看／能改什麼」是 <strong>授權（Authorisation）</strong>！' },
+      { id: 'QE5', part: 'C', tag: 'C4.3 備份策略', q: '週日做完整備份，週一至週五每日做「差異備份（Differential Backup）」。若週四故障，還原最少需要哪幾份備份？', opts: ['A. 週日完整＋週一＋週二＋週三（共 4 份）', 'B. 週日完整＋週三差異（共 2 份）', 'C. 只需要週三差異（共 1 份）', 'D. 無法還原'], ans: 1, exp: '差異備份每次包含自上次完整備份後的所有變更，故還原只需「<strong>最近完整備份＋最後一次差異備份</strong>」共 2 份。' }
+    );
+
+    let currentPart = 'ALL';
+    function setPartFilter(part) {
+      currentPart = part;
+      ['ALL', 'A', 'B', 'C', 'EB'].forEach(p => {
+        const b = document.getElementById('part-' + p);
+        if (b) b.classList.toggle('active', p === part);
+      });
+      renderSidebar();
+      if (state.mode === 'notes' && part !== 'ALL') {
+        const cur = CHAPTERS.find(c => c.id === state.chapterId);
+        if (!cur || cur.part !== part) {
+          const first = CHAPTERS.find(c => c.part === part);
+          if (first) openChapter(first.id);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. PERSISTENT STATE
+    // =========================================================================
+    let currentUser = null;
+    let state = {
+      mode: 'notes',
+      chapterId: 'C1.3',
+      mastered: [],
+      knownCards: [],
+      mistakes: []
+    };
+
+    function setSyncStatus(msg, isErr) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.innerHTML = msg;
+      el.className = 'sync-banner' + (isErr ? ' error' : '');
+    }
+
+    function renderAuthBox() {
+      const box = document.getElementById('auth-box');
+      if (!box) return;
+      if (currentUser) {
+        const label = escapeHtml(currentUser.displayName || currentUser.email || '已登入用戶');
+        box.innerHTML = `
+          <div class="auth-row">
+            <span class="auth-user" title="${label}">👤 ${label}</span>
+            <button class="auth-btn-sm" onclick="handleGoogleSignOut()">登出</button>
+          </div>
+          <div id="sync-status" class="sync-banner">☁️ 雲端同步已開啟</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <button id="google-signin-btn" class="auth-btn" onclick="handleGoogleSignIn()">Sign in with Google 雲端同步</button>
+          <div id="sync-status" class="sync-banner">未登入（儲存進度、翻卡或錯題時提示登入）</div>
+        `;
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      if (!window.__firebaseSync) return;
+      try {
+        setSyncStatus('正在開啟 Google 登入視窗…', false);
+        await window.__firebaseSync.signInWithGoogle();
+      } catch (err) {
+        if (err && err.message === 'POPUP_FALLBACK' && err.standaloneUrl) {
+          setSyncStatus(`登入視窗受阻，<a href="${err.standaloneUrl}" target="_blank" rel="noopener noreferrer"><strong>Open in Browser to Sign In</strong></a>`, true);
+        } else {
+          setSyncStatus('登入取消或失敗，請稍後再試。', true);
+        }
+      }
+    }
+
+    async function handleGoogleSignOut() {
+      if (!window.__firebaseSync) return;
+      await window.__firebaseSync.signOutUser();
+    }
+
+    function saveState(persistToCloud = false) {
+      updateProgressUI();
+      if (!persistToCloud || !window.__firebaseSync) return;
+      window.__firebaseSync.saveStudyProgress({
+        mastered: state.mastered,
+        knownCards: state.knownCards,
+        mistakes: state.mistakes
+      }).then((ok) => {
+        if (ok) setSyncStatus('☁️ 已同步至雲端', false);
+      }).catch((err) => {
+        if (err && err.message === 'POPUP_FALLBACK' && err.standaloneUrl) {
+          setSyncStatus(`請先登入以儲存進度：<a href="${err.standaloneUrl}" target="_blank" rel="noopener noreferrer"><strong>Open in Browser to Sign In</strong></a>`, true);
+        } else {
+          setSyncStatus('雲端同步失敗，請確認已登入後重試。', true);
+        }
+      });
+    }
+
+    // Transient UI state
+    let labSimMode = 'full';
+    let labSelectedHw = 'router';
+    let labAnimId = null;
+    let labT = 0;
+
+    let fcFilter = 'ALL';
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    let quizSet = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizModeLabel = '';
+
+    // =========================================================================
+    // 6. SIDEBAR & PROGRESS
+    // =========================================================================
+    function updateProgressUI() {
+      const doneCount = state.mastered.length;
+      const total = CHAPTERS.length;
+      const pct = Math.round((doneCount / total) * 100);
+      document.getElementById('progress-label').textContent = `${doneCount} / ${total} 課（${pct}%）`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('mobile-progress').textContent = `${doneCount}/${total}`;
+      document.getElementById('mistake-badge').textContent = state.mistakes.length;
+    }
+
+    function renderSidebar() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const container = document.getElementById('chapter-list');
+      let html = '';
+      let lastUnit = '';
+
+      CHAPTERS.forEach(ch => {
+        if (currentPart !== 'ALL' && ch.part !== currentPart) return;
+        const hay = (ch.searchBlob || (ch.id + ' ' + ch.unit + ' ' + ch.title + ' ' + ch.goal + ' ' + ch.chant)).toLowerCase();
+        if (q && !hay.includes(q)) return;
+        if (ch.unit !== lastUnit) {
+          html += `<div class="unit-label">${ch.unit}</div>`;
+          lastUnit = ch.unit;
+        }
+        const isActive = state.mode === 'notes' && state.chapterId === ch.id;
+        const isDone = state.mastered.includes(ch.id);
+        html += `
+          <button class="chapter-item ${isActive ? 'active' : ''}" onclick="openChapter('${ch.id}')">
+            <span class="chapter-code">${ch.id}</span>
+            <span>${ch.title}</span>
+            ${isDone ? '<span class="chapter-done-dot" title="已掌握">✓</span>' : ''}
+          </button>`;
+      });
+
+      if (!html) {
+        html = `<div style="padding:16px 10px;font-size:13px;color:var(--muted-foreground,#666);">找不到符合「${escapeHtml(q)}」的課題。</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 7. MODE SWITCHING
+    // =========================================================================
+    function switchMode(mode) {
+      stopLabAnim();
+      state.mode = mode;
+      saveState();
+      ['notes', 'excel30', 'flashcards', 'quiz', 'mistakes'].forEach(m => {
+        document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+      });
+      renderSidebar();
+      if (mode === 'notes') renderChapter();
+      else if (mode === 'excel30') renderExcel30();
+      else if (mode === 'flashcards') renderFlashcards();
+      else if (mode === 'quiz') renderQuizHome();
+      else if (mode === 'mistakes') renderMistakes();
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openChapter(id) {
+      state.chapterId = id;
+      state.mode = 'notes';
+      saveState();
+      ['notes', 'excel30', 'flashcards', 'quiz', 'mistakes'].forEach(m => {
+        document.getElementById('tab-' + m).classList.toggle('active', m === 'notes');
+      });
+      renderSidebar();
+      renderChapter();
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMastered(id) {
+      const idx = state.mastered.indexOf(id);
+      if (idx >= 0) state.mastered.splice(idx, 1);
+      else state.mastered.push(id);
+      saveState(true);
+      renderSidebar();
+      renderChapter();
+    }
+
+    // =========================================================================
+    // 8. RENDER NOTES VIEW
+    // =========================================================================
+    function renderChapter() {
+      stopLabAnim();
+      const idx = CHAPTERS.findIndex(c => c.id === state.chapterId);
+      const ch = CHAPTERS[idx >= 0 ? idx : 0];
+      const isDone = state.mastered.includes(ch.id);
+      const prev = idx > 0 ? CHAPTERS[idx - 1] : null;
+      const next = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
+
+      let html = `
+        <article>
+          <header class="lesson-header">
+            <div class="lesson-meta-row">
+              <span class="unit-tag">${ch.unit} · ${ch.id}</span>
+              <button class="mastery-btn ${isDone ? 'done' : ''}" onclick="toggleMastered('${ch.id}')">
+                ${isDone ? '✓ 已掌握本課' : '○ 標記為已溫習'}
+              </button>
+            </div>
+            <h1 class="lesson-title">${ch.id} ${ch.title}</h1>
+            <div class="goal-box"><strong>🎯 考綱學習目標：</strong>${ch.goal}</div>
+          </header>
+      `;
+
+      // Interactive Labs embedded in specific key lessons
+      if (ch.interactive === 'c13-lab') {
+        html += buildC13LabHTML();
+      } else if (ch.id === 'C1.4') {
+        html += buildC14LabHTML();
+      } else if (ch.interactive === 'c15-lab') {
+        html += buildC15LabHTML();
+      } else if (ch.id === 'C2.1') {
+        html += buildC21LabHTML();
+      } else if (ch.id === 'C2.2') {
+        html += buildC22LabHTML();
+      } else if (ch.id === 'C3.1' || ch.id === 'C3.2') {
+        html += buildC31LabHTML();
+      } else if (ch.id === 'C4.1') {
+        html += buildC41LabHTML();
+      } else if (ch.id === 'C4.2') {
+        html += buildC4LabHTML();
+      } else if (ch.id === 'C4.3') {
+        html += buildC43LabHTML();
+      } else if (ch.id === 'EA3') {
+        html += buildEA3LabHTML();
+      } else if (ch.id === 'EA4' || ch.id === 'EA12') {
+        html += buildEA4LabHTML();
+      } else if (ch.interactive === 'c51-lab') {
+        html += buildC51LabHTML();
+      } else if (ch.interactive === 'a31-lab') {
+        html += buildA31LabHTML();
+      } else if (ch.interactive === 'a43-lab') {
+        html += buildA43LabHTML();
+      }
+
+      // Visual SVG Diagram (if available for this chapter)
+      if (window.CHAPTER_DIAGRAMS && window.CHAPTER_DIAGRAMS[ch.id]) {
+        const dg = window.CHAPTER_DIAGRAMS[ch.id];
+        html += `
+          <section class="lab-panel" aria-label="${dg.title}">
+            <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${dg.title}</div>
+            <div style="width:100%;overflow-x:auto;">${dg.svg}</div>
+          </section>
+        `;
+      }
+
+      // Core Knowledge Points (100% full 5** content)
+      html += `
+        <h2 class="sec-title">一、詳盡知識點精講</h2>
+        <div class="card-panel">${ch.s1Html || ''}</div>
+      `;
+
+      // Exam Traps & Memory Chant
+      if ((ch.trapsHtml && ch.trapsHtml.length) || ch.chant) {
+        html += `<h2 class="sec-title">二、DSE 高頻易錯陷阱與 5** 必背口訣（普通話版）</h2>`;
+        (ch.trapsHtml || []).forEach(t => {
+          html += `<div class="trap-box">${t}</div>`;
+        });
+        if (ch.chant) {
+          html += `<div class="chant-box">🏆 5** 必背口訣：${ch.chant}</div>`;
+        }
+      }
+
+      // Worked Examples with Hide/Reveal Marking Scheme
+      if (ch.examples && ch.examples.length) {
+        html += `<h2 class="sec-title">三、典型例題精講（先自己思考，再點擊核對 Marking Scheme！）</h2>`;
+        ch.examples.forEach((ex, i) => {
+          html += `
+            <div class="example-card">
+              <div class="example-q">${ex.qHtml}</div>
+              ${ex.msHtml ? `<button class="reveal-btn" onclick="toggleExample(${i}, this)">👁️ 顯示滿分 Marking Scheme</button>
+              <div id="ms-${i}" class="ms-answer">${ex.msHtml}</div>` : ''}
+            </div>
+          `;
+        });
+      }
+
+      // Summary section
+      if (ch.s4Html && ch.s4Html.trim()) {
+        html += `
+          <h2 class="sec-title">四、本課必背總結</h2>
+          <div class="card-panel">${ch.s4Html}</div>
+        `;
+      }
+
+      // Prev / Next Footer
+      html += `
+        <nav class="lesson-footer-nav" aria-label="章節切換">
+          <div>${prev ? `<button class="nav-step-btn" onclick="openChapter('${prev.id}')">← 上一課：${prev.id}</button>` : ''}</div>
+          <div>${next ? `<button class="nav-step-btn" onclick="openChapter('${next.id}')">下一課：${next.id} →</button>` : `<button class="btn-primary" onclick="switchMode('quiz')">🎉 開始必修 C 實戰測驗 →</button>`}</div>
+        </nav>
+      </article>`;
+
+      document.getElementById('main-content').innerHTML = html;
+
+      if (ch.interactive === 'c13-lab') initC13Lab();
+      if (ch.interactive === 'c15-lab') runIpCheck();
+      if (ch.interactive === 'c51-lab') runBandwidthCalc();
+      if (ch.interactive === 'a31-lab') runBaseConvert();
+      if (ch.interactive === 'a43-lab') runVlookupLab();
+    }
+
+    function toggleExample(i, btn) {
+      const box = document.getElementById('ms-' + i);
+      const open = box.classList.toggle('open');
+      btn.textContent = open ? '🙈 隱藏 Marking Scheme' : '👁️ 顯示滿分 Marking Scheme';
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE LAB 1: C1.3 SIX NETWORK DEVICES SIMULATOR + VISUAL GALLERY
+    // =========================================================================
+    function buildC13LabHTML() {
+      const cardsHtml = Object.keys(HW_DEVICES).map(k => {
+        const d = HW_DEVICES[k];
+        const linksHtml = d.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">📷 ${l.label}</a>`).join(' · ');
+        return `
+          <div class="hw-card">
+            <div class="hw-card-top">
+              <span class="hw-name">${d.name}</span>
+              <span class="hw-tag">${d.badge}</span>
+            </div>
+            <div class="hw-svg-box">${d.svg}</div>
+            <div class="hw-detail"><strong>外觀：</strong>${d.look}</div>
+            <div class="hw-detail"><strong>比喻：</strong>${d.analogy}</div>
+            <div class="hw-muted"><strong>得分詞：</strong>${d.dse}</div>
+            <div style="font-size:12px;margin-top:auto;padding-top:4px;">${linksHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="lab-panel" aria-label="六大核心網絡部件互動實驗室">
+          <div class="lab-header">
+            <div>
+              <div style="font-weight:700;font-size:15.5px;">🔬 互動模擬室：數據包如何流過六大網絡部件？</div>
+              <div style="font-size:12.5px;color:var(--muted-foreground,#616570);">切換模式看動畫，點擊圖中任何部件即顯示生活比喻與得分詞</div>
+            </div>
+            <div class="lab-tabs">
+              <button id="sim-full" class="lab-tab active" onclick="setLabMode('full')">① 上網全景</button>
+              <button id="sim-hub" class="lab-tab" onclick="setLabMode('hub')">② Hub 亂廣播撞車</button>
+              <button id="sim-switch" class="lab-tab" onclick="setLabMode('switch')">③ Switch 認 MAC 精準傳</button>
+            </div>
+          </div>
+
+          <div style="width:100%;overflow-x:auto;">
+            <svg id="c13-svg" viewBox="0 0 760 246" style="width:100%;min-width:600px;height:auto;display:block;"></svg>
+          </div>
+
+          <div class="inspector-grid">
+            <div class="inspector-box">
+              <div class="inspector-title">📦 外觀長怎樣（<span id="ins-name"></span>）</div>
+              <div id="ins-look"></div>
+            </div>
+            <div class="inspector-box">
+              <div class="inspector-title">🏠 一句生活比喻</div>
+              <div id="ins-analogy"></div>
+            </div>
+            <div class="inspector-box">
+              <div class="inspector-title">🎯 DSE Marking 必寫關鍵詞</div>
+              <div id="ins-dse"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border,rgba(0,0,0,0.08));">
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px;">🖼️ 六大核心部件實物圖鑑（附真實 Wikimedia 實拍圖連結）</div>
+            <div class="hw-grid">${cardsHtml}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function initC13Lab() {
+      setLabMode(labSimMode);
+      startLabAnim();
+    }
+
+    function selectLabHw(key) {
+      labSelectedHw = key;
+      const d = HW_DEVICES[key];
+      const nEl = document.getElementById('ins-name');
+      if (!nEl) return;
+      nEl.textContent = d.name;
+      document.getElementById('ins-look').textContent = d.look;
+      document.getElementById('ins-analogy').textContent = d.analogy;
+      document.getElementById('ins-dse').textContent = d.dse;
+      drawLabSvg();
+    }
+
+    function setLabMode(mode) {
+      labSimMode = mode;
+      labT = 0;
+      if (mode === 'hub') labSelectedHw = 'hub';
+      else if (mode === 'switch') labSelectedHw = 'switch';
+      else labSelectedHw = 'router';
+      ['full', 'hub', 'switch'].forEach(m => {
+        const b = document.getElementById('sim-' + m);
+        if (b) b.classList.toggle('active', m === mode);
+      });
+      selectLabHw(labSelectedHw);
+    }
+
+    function strokeSel(k) {
+      return labSelectedHw === k ? 'stroke="var(--primary,#0d6e6e)" stroke-width="2.5"' : 'stroke="var(--border,#ccc)" stroke-width="1.4"';
+    }
+
+    function drawLabSvg() {
+      const svg = document.getElementById('c13-svg');
+      if (!svg) return;
+      if (labSimMode === 'full') {
+        svg.innerHTML = `
+          <rect x="266" y="16" width="328" height="194" rx="12" fill="none" stroke="var(--primary,#0d6e6e)" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.55"/>
+          <text x="430" y="232" text-anchor="middle" font-size="12.5" fill="var(--primary,#0d6e6e)" font-weight="700">🏠 家裡「Wi-Fi 路由器」= Router + Switch + AP 三合一！</text>
+          <line x1="92" y1="106" x2="148" y2="106" stroke="#d97706" stroke-width="3.5"/>
+          <text x="120" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">光纖/寬頻</text>
+          <line x1="244" y1="106" x2="282" y2="106" stroke="#2563eb" stroke-width="3"/>
+          <text x="263" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">WAN</text>
+          <line x1="382" y1="106" x2="418" y2="106" stroke="#2563eb" stroke-width="3"/>
+          <line x1="516" y1="84" x2="612" y2="54" stroke="#2563eb" stroke-width="2.5"/>
+          <line x1="516" y1="128" x2="544" y2="160" stroke="#2563eb" stroke-width="2.5"/>
+          <path d="M598 154 Q612 166 598 178 M608 146 Q626 166 608 186" fill="none" stroke="#16803c" stroke-width="2"/>
+
+          <rect x="12" y="74" width="80" height="64" rx="16" fill="var(--background,#f8f7f4)" stroke="var(--border,#ccc)" stroke-width="1.4"/>
+          <text x="52" y="102" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--foreground,#111)">🌐 ISP</text>
+          <text x="52" y="122" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">互聯網</text>
+
+          <g class="svg-node" onclick="selectLabHw('modem')">
+            <rect x="148" y="66" width="96" height="80" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('modem')}/>
+            <text x="196" y="102" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--foreground,#111)">Modem</text>
+            <text x="196" y="124" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">數碼↔模擬</text>
+          </g>
+          <g class="svg-node" onclick="selectLabHw('router')">
+            <rect x="282" y="66" width="100" height="80" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('router')}/>
+            <line x1="306" y1="66" x2="298" y2="46" stroke="var(--foreground,#111)" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="358" y1="66" x2="366" y2="46" stroke="var(--foreground,#111)" stroke-width="2.2" stroke-linecap="round"/>
+            <text x="332" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--foreground,#111)">Router</text>
+            <text x="332" y="118" text-anchor="middle" font-size="12" fill="var(--primary,#0d6e6e)" font-weight="700">認 IP 跨網</text>
+            <text x="332" y="135" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground,#666)">LAN ↔ WAN</text>
+          </g>
+          <g class="svg-node" onclick="selectLabHw('switch')">
+            <rect x="418" y="66" width="98" height="80" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('switch')}/>
+            <text x="467" y="102" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--foreground,#111)">Switch</text>
+            <text x="467" y="124" text-anchor="middle" font-size="12" fill="#16803c" font-weight="700">認 MAC 分流</text>
+          </g>
+          <g class="svg-node" onclick="selectLabHw('ap')">
+            <rect x="498" y="144" width="92" height="56" rx="28" fill="var(--background,#f8f7f4)" ${strokeSel('ap')}/>
+            <text x="544" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground,#111)">AP 圓盤</text>
+            <text x="544" y="188" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground,#666)">發射 Wi-Fi</text>
+          </g>
+          <g class="svg-node" onclick="selectLabHw('nic')">
+            <rect x="612" y="22" width="136" height="66" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('nic')}/>
+            <text x="680" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground,#111)">🖥️ 電腦 (有線 NIC)</text>
+            <text x="680" y="68" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground,#666)">RJ-45・唯一 MAC</text>
+          </g>
+          <g class="svg-node" onclick="selectLabHw('nic')">
+            <rect x="632" y="136" width="116" height="66" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('nic')}/>
+            <text x="690" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground,#111)">📱 手機 (Wi-Fi NIC)</text>
+            <text x="690" y="182" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground,#666)">內置無線網卡</text>
+          </g>
+          <circle id="lab-dot" cx="632" cy="169" r="6" fill="var(--primary,#0d6e6e)"/>
+        `;
+      } else if (labSimMode === 'hub') {
+        svg.innerHTML = `
+          <text x="380" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#c9372c">❌ Hub（集線器）：PC A 只想寄給 PC C，但 Hub 全埠亂廣播 → 撞車（Collision）＋ 洩密！</text>
+          <line x1="158" y1="128" x2="318" y2="128" stroke="#c9372c" stroke-width="3"/>
+          <line x1="442" y1="110" x2="594" y2="60" stroke="#c9372c" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <line x1="442" y1="128" x2="594" y2="128" stroke="#c9372c" stroke-width="3"/>
+          <line x1="442" y1="146" x2="594" y2="196" stroke="#c9372c" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <g class="svg-node" onclick="selectLabHw('nic')"><rect x="20" y="94" width="138" height="68" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('nic')}/><text x="89" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground,#111)">🖥️ PC A (寄件)</text><text x="89" y="143" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">收件 MAC：CC-CC</text></g>
+          <g class="svg-node" onclick="selectLabHw('hub')"><rect x="318" y="86" width="124" height="84" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('hub')}/><text x="380" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#c9372c">📢 Hub</text><text x="380" y="134" text-anchor="middle" font-size="12" fill="var(--foreground,#111)">不懂認 MAC</text><text x="380" y="154" text-anchor="middle" font-size="12" fill="#c9372c" font-weight="700">全埠廣播！</text></g>
+          <rect x="594" y="34" width="146" height="52" rx="8" fill="var(--background,#f8f7f4)" stroke="#c9372c" stroke-width="1.5"/><text x="667" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground,#111)">🖥️ PC B (BB-BB)</text><text x="667" y="74" text-anchor="middle" font-size="12" fill="#c9372c">⚠️ 無端收到！(洩密)</text>
+          <rect x="594" y="102" width="146" height="52" rx="8" fill="var(--background,#f8f7f4)" stroke="#16803c" stroke-width="1.8"/><text x="667" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground,#111)">🖥️ PC C (CC-CC)</text><text x="667" y="142" text-anchor="middle" font-size="12" fill="#16803c">🎯 真正目標</text>
+          <rect x="594" y="170" width="146" height="52" rx="8" fill="var(--background,#f8f7f4)" stroke="#c9372c" stroke-width="1.5"/><text x="667" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground,#111)">🖥️ PC D (DD-DD)</text><text x="667" y="210" text-anchor="middle" font-size="12" fill="#c9372c">⚠️ 無端收到！(佔頻寬)</text>
+          <circle id="lab-h1" cx="158" cy="128" r="6" fill="#c9372c"/>
+          <circle id="lab-h2" cx="442" cy="128" r="5.5" fill="#c9372c" opacity="0"/>
+          <circle id="lab-h3" cx="442" cy="128" r="5.5" fill="#c9372c" opacity="0"/>
+          <circle id="lab-h4" cx="442" cy="128" r="5.5" fill="#c9372c" opacity="0"/>
+        `;
+      } else {
+        svg.innerHTML = `
+          <text x="380" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#16803c">✅ Switch（交換器）：查 MAC 表只送給 PC C → 專屬通道、零干擾、少碰撞、更安全！</text>
+          <line x1="158" y1="128" x2="318" y2="128" stroke="#16803c" stroke-width="3.2"/>
+          <line x1="442" y1="110" x2="594" y2="60" stroke="var(--border,#ccc)" stroke-width="2" opacity="0.5"/>
+          <line x1="442" y1="128" x2="594" y2="128" stroke="#16803c" stroke-width="3.5"/>
+          <line x1="442" y1="146" x2="594" y2="196" stroke="var(--border,#ccc)" stroke-width="2" opacity="0.5"/>
+          <g class="svg-node" onclick="selectLabHw('nic')"><rect x="20" y="94" width="138" height="68" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('nic')}/><text x="89" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground,#111)">🖥️ PC A (寄件)</text><text x="89" y="143" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">收件 MAC：CC-CC</text></g>
+          <g class="svg-node" onclick="selectLabHw('switch')"><rect x="318" y="82" width="124" height="92" rx="10" fill="var(--background,#f8f7f4)" ${strokeSel('switch')}/><text x="380" y="110" text-anchor="middle" font-size="14" font-weight="700" fill="#16803c">🎯 Switch</text><text x="380" y="130" text-anchor="middle" font-size="12" fill="var(--foreground,#111)">查 MAC 表：</text><text x="380" y="148" text-anchor="middle" font-size="12" font-family="monospace" fill="#16803c">CC-CC → Port 2</text><text x="380" y="166" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground,#666)">每埠獨享頻寬</text></g>
+          <g opacity="0.55"><rect x="594" y="34" width="146" height="52" rx="8" fill="var(--background,#f8f7f4)" stroke="var(--border,#ccc)"/><text x="667" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground,#111)">🖥️ PC B (BB-BB)</text><text x="667" y="74" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">不受打擾</text></g>
+          <rect x="594" y="102" width="146" height="52" rx="8" fill="var(--background,#f8f7f4)" stroke="#16803c" stroke-width="2.2"/><text x="667" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground,#111)">🖥️ PC C (CC-CC)</text><text x="667" y="142" text-anchor="middle" font-size="12" fill="#16803c" font-weight="700">✅ 精準直達！</text>
+          <g opacity="0.55"><rect x="594" y="170" width="146" height="52" rx="8" fill="var(--background,#f8f7f4)" stroke="var(--border,#ccc)"/><text x="667" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground,#111)">🖥️ PC D (DD-DD)</text><text x="667" y="210" text-anchor="middle" font-size="12" fill="var(--muted-foreground,#666)">不受打擾</text></g>
+          <circle id="lab-s1" cx="158" cy="128" r="6.5" fill="#16803c"/>
+        `;
+      }
+    }
+
+    function lerp(a, b, p) { return a + (b - a) * p; }
+
+    function startLabAnim() {
+      stopLabAnim();
+      function step() {
+        labT = (labT + 0.008) % 1;
+        if (labSimMode === 'full') {
+          const dot = document.getElementById('lab-dot');
+          if (dot) {
+            const pts = [[632,169],[544,169],[467,106],[332,106],[196,106],[52,106]];
+            const segs = pts.length - 1;
+            const sc = labT * segs;
+            const i = Math.min(Math.floor(sc), segs - 1);
+            const l = sc - i;
+            dot.setAttribute('cx', lerp(pts[i][0], pts[i+1][0], l));
+            dot.setAttribute('cy', lerp(pts[i][1], pts[i+1][1], l));
+          }
+        } else if (labSimMode === 'hub') {
+          const h1 = document.getElementById('lab-h1'), h2 = document.getElementById('lab-h2'), h3 = document.getElementById('lab-h3'), h4 = document.getElementById('lab-h4');
+          if (h1 && h2 && h3 && h4) {
+            if (labT < 0.45) {
+              const p = labT / 0.45;
+              h1.setAttribute('opacity', '1'); h1.setAttribute('cx', lerp(158, 318, p));
+              h2.setAttribute('opacity', '0'); h3.setAttribute('opacity', '0'); h4.setAttribute('opacity', '0');
+            } else {
+              const p = (labT - 0.45) / 0.55;
+              h1.setAttribute('opacity', '0');
+              h2.setAttribute('opacity', '1'); h2.setAttribute('cx', lerp(442, 594, p)); h2.setAttribute('cy', lerp(110, 60, p));
+              h3.setAttribute('opacity', '1'); h3.setAttribute('cx', lerp(442, 594, p)); h3.setAttribute('cy', 128);
+              h4.setAttribute('opacity', '1'); h4.setAttribute('cx', lerp(442, 594, p)); h4.setAttribute('cy', lerp(146, 196, p));
+            }
+          }
+        } else {
+          const s1 = document.getElementById('lab-s1');
+          if (s1) {
+            s1.setAttribute('cx', labT < 0.45 ? lerp(158, 318, labT / 0.45) : lerp(442, 594, (labT - 0.45) / 0.55));
+          }
+        }
+        labAnimId = requestAnimationFrame(step);
+      }
+      labAnimId = requestAnimationFrame(step);
+    }
+
+    function stopLabAnim() {
+      if (labAnimId) { cancelAnimationFrame(labAnimId); labAnimId = null; }
+    }
+
+    // =========================================================================
+    // 10. INTERACTIVE LAB 2 (C1.5 IPv4 & URL CHECKER) & LAB 3 (C5.1 BANDWIDTH)
+    // =========================================================================
+    function buildC14LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="C1.4 TCP/IP 四層模型與電路交換 vs 分組交換互動圖解">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">📦 C1.4 互動圖解：TCP/IP 四層模型 ＋ 電路交換 vs 分組交換（數據包交換）</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">點擊四層模型看「寄快遞四步裝箱比喻」，再切到分頁 ② 對比電路交換與分組交換！</p>
+          <iframe src="/c14_tcpip_switching_lab.html" title="C1.4 TCP/IP 四層模型與交換技術圖解" style="width:100%;height:500px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話 5** 必背口訣：TCP/IP 分四層——應用寫內容、傳輸切包管重傳（TCP/UDP）、互聯網貼 IP 找路線、網絡存取走網線（MAC）；電路交換獨佔線穩但浪費，分組交換切包繞路省頻寬！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildC15LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="公用／私人 IP、NAT 與靜態／動態 IP、DHCP 互動動畫">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🎬 互動動畫實驗室：公用 vs 私人 IP（NAT）與靜態 vs 動態 IP（DHCP）</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">點擊下方三個分頁，親手發送數據包看路由器如何執行 NAT 翻譯，以及模擬重連 Wi-Fi 看 DHCP 自動換號！</p>
+          <iframe src="/ip_nat_dhcp_lab.html" title="公用私人 IP、NAT 與靜態動態 IP、DHCP 互動動畫" style="width:100%;height:610px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+        </section>
+
+        <section class="lab-panel" aria-label="零基礎白話詳解：公用私人 IP、NAT 與靜態動態 IP、DHCP">
+          <div style="font-weight:700;font-size:16px;margin-bottom:10px;">💡 零基礎白話詳解：5 分鐘徹底分清四種 IP ＋ NAT ＋ DHCP</div>
+          <div style="font-size:14px;line-height:1.75;display:grid;gap:12px;">
+            <div style="background:var(--surface-2, #f8fafc);border-left:4px solid #3b82f6;padding:10px 14px;border-radius:8px;">
+              <strong>先抓總框架——這是「兩把完全獨立的尺子」：</strong><br>
+              ① <strong>空間角度（在哪裡用）</strong>：<strong>公用 IP（Public）</strong>（全球互聯網通用） vs <strong>私人 IP（Private）</strong>（只限家裡／學校內網 LAN）。<br>
+              ② <strong>時間角度（會不會變）</strong>：<strong>靜態 IP（Static）</strong>（長期固定不變） vs <strong>動態 IP（Dynamic）</strong>（每次連網臨時派發）。
+            </div>
+
+            <div style="background:var(--surface-2, #f8fafc);border-left:4px solid #10b981;padding:10px 14px;border-radius:8px;">
+              <strong>① 公用 IP vs 私人 IP ＋ NAT（大樓門牌號 vs 房間號 ＋ 前台收發室）</strong><br>
+              • <strong>公用 IP</strong>＝大樓的<strong>街道門牌號</strong>（如 <code>203.198.10.5</code>），全球唯一，由 ISP 分配，互聯網可直接送達。<br>
+              • <strong>私人 IP</strong>＝大樓裡面的<strong>房間號</strong>（如 <code>192.168.1.2</code>），全港每棟樓都可以有 302 室不衝突，但<strong>不能直接在互聯網上路由</strong>。<br>
+              • <strong>三大私人 IP 保留網段（必背）</strong>：<code>10.x.x.x</code>、<code>172.16.x.x – 172.31.x.x</code>（只到 31！）、<code>192.168.x.x</code>。<br>
+              • <strong>路由器 NAT（網絡位址轉換）</strong>＝大樓<strong>前台收發室</strong>：手機發信出去時，路由器把寄件人從私人 IP 改成公用 IP 並登記在 NAT 轉換表；Google 回信回來時，路由器查表再精準轉回你的手機。<br>
+              • <strong>DSE 5** 必背 NAT 兩大好處</strong>：① <strong>節省 IPv4 位址</strong>（多台內網裝置共用一個公用 IP）；② <strong>提升內部保安</strong>（隱藏內部私人 IP，外部無法直接存取）。
+            </div>
+
+            <div style="background:var(--surface-2, #f8fafc);border-left:4px solid #8b5cf6;padding:10px 14px;border-radius:8px;">
+              <strong>② 靜態 IP vs 動態 IP ＋ DHCP（餐廳固定店面 vs 酒店臨時房卡）</strong><br>
+              • <strong>靜態 IP（Static）</strong>＝餐廳的<strong>固定門店地址</strong>，手動指派、永不改變。適合<strong>網頁伺服器、電郵伺服器</strong>（方便 <strong>DNS</strong> 長期穩定指向）及<strong>辦公室共用網絡打印機</strong>。<br>
+              • <strong>動態 IP（Dynamic）</strong>＝住酒店前台臨時發的<strong>房卡</strong>，每次連網由 <strong>DHCP 伺服器</strong>自動臨時分配，斷線回收。適合一般家庭與手機用戶，好處是<strong>節省 IP 資源</strong>＋<strong>免去手動設定負擔、減少人為錯誤或 IP 衝突</strong>。
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr style="background:#e2e8f0;color:#0f172a;">
+                    <th style="padding:8px;border:1px solid #cbd5e1;text-align:left;">2×2 真實組合</th>
+                    <th style="padding:8px;border:1px solid #cbd5e1;text-align:left;">常見例子</th>
+                    <th style="padding:8px;border:1px solid #cbd5e1;text-align:left;">為什麼這樣配？</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding:8px;border:1px solid #cbd5e1;"><strong>公用 ＋ 靜態</strong></td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">學校／公司網頁伺服器、電郵伺服器</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">全球可存取（公用）＋ 方便 DNS 長期指向（靜態）</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px;border:1px solid #cbd5e1;"><strong>公用 ＋ 動態</strong></td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">一般家庭寬頻路由器外網 IP</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">可上互聯網（公用）＋ ISP 循環分配省資源（動態）</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px;border:1px solid #cbd5e1;"><strong>私人 ＋ 動態</strong></td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">家裡連 Wi-Fi 的手機、平板、電腦</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">內網用靠 NAT 上網（私人）＋ DHCP 自動發號最省事（動態）</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px;border:1px solid #cbd5e1;"><strong>私人 ＋ 靜態</strong></td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">辦公室／學校共用網絡打印機</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;">只給內部用（私人）＋ 固定地址不變，員工隨時找得到（靜態）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="chant-box" style="margin:0;">
+              🏆 普通話必背口訣：公用門牌全球認，私人房號內網用；一零、一七二一六到三一、一九二一六八要記清；NAT 前台換地址，省 IPv4 又藏身；靜態固定給服務，方便 DNS 準指向；動態 DHCP 自動發，省事省號防衝突！
+            </div>
+          </div>
+        </section>
+
+        <section class="lab-panel" aria-label="IPv4 有效性即時檢測器">
+          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">🔎 互動小工具：IPv4 有效性＋公用／私人 IP 判斷器</div>
+          <div class="calc-grid">
+            <div>
+              <label class="field-label" for="ip-input">輸入任何 IPv4 位址試測（例如 192.168.1.1 或 172.32.0.5）</label>
+              <input id="ip-input" class="field-input" type="text" value="192.168.1.10" oninput="runIpCheck()" />
+            </div>
+          </div>
+          <div id="ip-result" class="calc-result"></div>
+        </section>
+      `;
+    }
+
+    function runIpCheck() {
+      const val = (document.getElementById('ip-input')?.value || '').trim();
+      const box = document.getElementById('ip-result');
+      if (!box) return;
+      const parts = val.split('.');
+      if (parts.length !== 4 || parts.some(p => !/^\d+$/.test(p) || Number(p) < 0 || Number(p) > 255)) {
+        box.innerHTML = `❌ <strong>無效 IPv4 位址！</strong>規則：必須剛好 <strong>4 組</strong>十進制數字，每組必須介乎 <strong>0–255</strong>。`;
+        return;
+      }
+      const [a, b, c, d] = parts.map(Number);
+      const isPrivate = (a === 10) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+      const isLoopback = (a === 127);
+      const typeText = isLoopback ? '本機迴路位址（Loopback，測試用）' : (isPrivate ? '<strong>私人 IP（Private IP）</strong>— 只限 LAN 內部使用，出互聯網須經 Router NAT 轉換！' : '<strong>公用 IP（Public IP）</strong>— 可直接在互聯網路由！');
+      box.innerHTML = `✅ <strong>有效 IPv4 位址（32-bit）</strong>｜類型：${typeText}`;
+    }
+
+    function buildC21LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="IaaS vs PaaS vs SaaS 互動分層圖解">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">☁️ 互動分層圖解：IaaS vs PaaS vs SaaS（吃披薩比喻 ＋ 實戰場景匹配）</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">點擊下方每一欄，觀察「服務商包辦（藍色）」與「用戶自行管理（橙色）」的分界線如何變化！</p>
+          <iframe src="/cloud_models_lab.html" title="IaaS vs PaaS vs SaaS 互動分層圖解" style="width:100%;height:560px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話必背口訣：IaaS 租廚房，硬件網絡服務商，系統程式自己裝；PaaS 叫外賣，平台系統全包辦，專心寫碼上線快；SaaS 去堂食，現成軟件直接開，只管檔案最省心！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildC22LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="網上搜尋器三大運作步驟互動圖解">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🔎 互動圖解：網上搜尋器（Search Engine）三大運作步驟</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">點擊「▶ 一鍵演示」或逐一點擊三張卡片，配合「超級圖書館」比喻秒懂爬蟲、建索引與排名！</p>
+          <iframe src="/search_engine_lab.html" title="網上搜尋器三大運作步驟互動圖解" style="width:100%;height:500px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話必背口訣：一爬蟲、順鏈抓，二建索引、存詞庫，三搜尋、查目錄不掃全網，看相關、看反鏈、看更新排高低！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildC31LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="HTML5 與 CSS3 零基礎到 5** 互動實驗室">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🧱 零基礎到 5** 互動實驗室：HTML5 積木即時預覽 ＋ CSS 盒模型 ＋ 路徑拆解</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">左邊點按鈕或直接修改程式碼，右邊馬上看到網頁畫面！零基礎也能 5 分鐘看懂所有 DSE 必考標籤與 CSS 規則。</p>
+          <iframe src="/html_css_lab.html" title="HTML5 與 CSS3 零基礎到 5** 互動實驗室" style="width:100%;height:570px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話 5** 必背口訣：HTML 搭骨架，CSS 穿衣服；圖片 img 必配 alt，連結 href 加 target；表格 tr 包 th、td，單選 radio 同名才互斥；CSS 優先行內大於內部大於外部，ID 井號大於點號 Class！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildC41LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="C4.1 五大惡意軟件與五大網絡攻擊視覺圖解">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🎨 C4.1 視覺流程圖解：五大惡意軟件 ＋ 五大網絡攻擊</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">切換上方兩個分頁，點選任何一種威脅即可看到三步視覺流程圖、DSE 5** 區分關鍵詞與滿分防禦對策！</p>
+          <iframe src="/c41_threats_lab.html" title="C4.1 五大惡意軟件與五大網絡攻擊視覺圖解" style="width:100%;height:500px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話 5** 必背口訣：病毒要宿主點才動，蠕蟲免點擊鑽漏洞；木馬偽裝不複製、專開後門；勒索加密鎖死檔，間諜側錄偷密碼！釣魚假網騙帳密，DDoS 殭屍灌頻寬，中間人公網偷聽，社工騙人靠嘴說，暴力破解狂試碼！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildC4LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="C4.2 加密與數碼證書互動動畫實驗室">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🛡️ C4.2 互動動畫 ①：對稱／非對稱加密與數碼簽署動畫</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">點「▶ 發送數據包動畫」親眼看懂對稱加密、非對稱公鑰／私鑰與數碼簽署的差別！</p>
+          <iframe src="/security_crypto_lab.html" title="C4.2 加密互動動畫實驗室" style="width:100%;height:520px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+        </section>
+
+        <section class="lab-panel" aria-label="C4.2 數碼證書、數碼簽署防竄改與 2FA 視覺圖解">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🪪 C4.2 互動動畫 ②：數碼證書（CA）、數碼簽署防竄改實測與 2FA 組合測試</div>
+          <iframe src="/c42_cert_2fa_lab.html" title="C4.2 數碼證書與 2FA 視覺圖解" style="width:100%;height:480px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話 5** 必背口訣：數碼證書像護照，CA 核證驗真假；對稱一鑰速度快，非對稱公鑰鎖、私鑰開；數碼簽署反過來（私鑰簽、公鑰驗），驗身份、防篡改、不能賴帳三合一；雙重認證跨兩類：腦裡記（Know）、手上拿（Have）、身上長（Are）！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildC43LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="C4.3 完整／增量／差異備份積木視覺圖解">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">💾 C4.3 互動積木圖解：完整備份 vs 增量備份 vs 差異備份</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">切換三種備份模式，再按紅色「💥 模擬週四崩潰」按鈕，一秒看懂每種備份還原時要拿幾份！</p>
+          <iframe src="/c43_backup_lab.html" title="C4.3 備份策略積木圖解" style="width:100%;height:420px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+          <div class="chant-box" style="margin-top:12px;margin-bottom:0;">
+            🏆 普通話 5** 必背口訣：完整全拷佔空間，還原只要最後一份（最快）；增量只存新變動，備份最快最省地，還原要串全部（最慢）；差異對比完整份，空間速度都居中，還原只需「完整 ＋ 最後差異」兩份！
+          </div>
+        </section>
+      `;
+    }
+
+    function buildEA3LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="SQL 終極對比記憶表（DDL 骨架 vs DML 資料）">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">⚔️ SQL 終極對比記憶表（左右對照：ADD vs INSERT、MODIFY vs UPDATE、DROP vs DELETE！）</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">把所有最容易搞混的 SQL 指令排排坐左右對比，再也不用在一大堆黑色程式碼裡找來找去！</p>
+          <iframe src="/sql_compare_lab.html" title="SQL 終極對比記憶表" style="width:100%;height:620px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+        </section>
+      `;
+    }
+
+    function buildEA4LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="HKDSE ICT 卷二 A 官方考試標準畫圖大全">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">📐 HKDSE 卷二 A 官方考試標準畫圖大全（100% 還原考卷真圖！）</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">切換三個分頁查看：2025 真題（會員—相片—留言 | 與 O 補全，可隱藏答案自測！）、帶屬性橢圓 ER 圖、以及資料庫結構圖（FK→PK 箭頭）。</p>
+          <iframe src="/dse_er_diagrams_lab.html" title="HKDSE 卷二 A 官方考試標準畫圖大全" style="width:100%;height:540px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+        </section>
+      `;
+    }
+
+    function buildC51LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="檔案傳輸時間互動計數機">
+          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">🧮 互動計數機：檔案傳輸時間分步算式（幫你永不忘記「乘 8」！）</div>
+          <div class="calc-grid">
+            <div>
+              <label class="field-label" for="calc-size">檔案大小（MB）</label>
+              <input id="calc-size" class="field-input" type="number" min="1" value="500" oninput="runBandwidthCalc()" />
+            </div>
+            <div>
+              <label class="field-label" for="calc-speed">實際吞吐量（Mbps）</label>
+              <input id="calc-speed" class="field-input" type="number" min="1" value="100" oninput="runBandwidthCalc()" />
+            </div>
+          </div>
+          <div id="calc-out" class="calc-result"></div>
+        </section>
+      `;
+    }
+
+    function runBandwidthCalc() {
+      const mb = Number(document.getElementById('calc-size')?.value || 0);
+      const mbps = Number(document.getElementById('calc-speed')?.value || 0);
+      const out = document.getElementById('calc-out');
+      if (!out) return;
+      if (mb <= 0 || mbps <= 0) {
+        out.textContent = '請輸入大於 0 的數字。';
+        return;
+      }
+      const mbits = mb * 8;
+      const secs = (mbits / mbps).toFixed(2).replace(/\.00$/, '');
+      out.innerHTML = `
+        <div><strong>步驟 1（單位換算 — 必乘 8！）：</strong><code>${mb} MB × 8 = ${mbits} Mbits</code></div>
+        <div style="margin-top:4px;"><strong>步驟 2（計算時間）：</strong><code>${mbits} Mbits ÷ ${mbps} Mbps = <strong>${secs} 秒</strong></code></div>
+      `;
+    }
+
+
+    function buildA31LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="8-bit 二補碼與十六進制互動轉換器">
+          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">🔢 互動工具：8-bit 二補碼（Two's Complement）與十六進制即時轉換器</div>
+          <div class="calc-grid">
+            <div>
+              <label class="field-label" for="a31-dec">輸入十進制整數（建議試試 -25、127、-128 或 150 看溢位！）</label>
+              <input id="a31-dec" class="field-input" type="number" value="-25" oninput="runBaseConvert()" />
+            </div>
+          </div>
+          <div id="a31-out" class="calc-result"></div>
+        </section>
+      `;
+    }
+
+    function runBaseConvert() {
+      const n = Number(document.getElementById('a31-dec')?.value);
+      const out = document.getElementById('a31-out');
+      if (!out) return;
+      if (!Number.isInteger(n)) { out.textContent = '請輸入整數。'; return; }
+      if (n < -128 || n > 127) {
+        out.innerHTML = `⚠️ <strong>發生溢位（Overflow）！</strong><code>${n}</code> 超出 8-bit 二補碼表示範圍（<code>-128</code> 至 <code>+127</code>）。`;
+        return;
+      }
+      const val = n < 0 ? (256 + n) : n;
+      const bin = val.toString(2).padStart(8, '0');
+      const binSpaced = bin.slice(0, 4) + ' ' + bin.slice(4);
+      const hex = val.toString(16).toUpperCase().padStart(2, '0');
+      out.innerHTML = `
+        <div><strong>8-bit 二補碼（Binary）：</strong><code>${binSpaced}₂</code>（最高位 MSB = <code>${bin[0]}</code> → ${bin[0] === '1' ? '負數' : '正數／零'}）</div>
+        <div style="margin-top:4px;"><strong>十六進制（Hexadecimal）：</strong><code>${hex}₁₆</code></div>
+      `;
+    }
+
+    function buildA43LabHTML() {
+      return `
+        <section class="lab-panel" aria-label="VLOOKUP 近似查找互動實驗室">
+          <div style="font-weight:700;font-size:15px;margin-bottom:10px;">📊 互動工具：VLOOKUP 近似查找（TRUE）分數等級實測</div>
+          <div class="calc-grid">
+            <div>
+              <label class="field-label" for="a43-score">輸入學生分數 B2（0–100）</label>
+              <input id="a43-score" class="field-input" type="number" min="0" max="100" value="76" oninput="runVlookupLab()" />
+            </div>
+          </div>
+          <div id="a43-out" class="calc-result"></div>
+        </section>
+      `;
+    }
+
+    function runVlookupLab() {
+      const s = Number(document.getElementById('a43-score')?.value);
+      const out = document.getElementById('a43-out');
+      if (!out) return;
+      if (isNaN(s) || s < 0 || s > 100) { out.textContent = '請輸入 0 至 100 的分數。'; return; }
+      const tbl = [[0,'F'],[50,'D'],[65,'C'],[80,'B'],[90,'A']];
+      let matched = tbl[0];
+      for (const row of tbl) { if (row[0] <= s) matched = row; }
+      out.innerHTML = `
+        <div><strong>公式：</strong><code>=VLOOKUP(${s}, $F$2:$G$6, 2, TRUE)</code></div>
+        <div style="margin-top:4px;"><strong>查找邏輯：</strong>在升序表 <code>[0, 50, 65, 80, 90]</code> 中找「小於或等於 ${s} 的最大值」→ 命中 <code>${matched[0]}</code> → 傳回第 2 欄等級：<strong><code>${matched[1]}</code></strong></div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. FLASHCARDS MODE
+    // =========================================================================
+    function getFilteredCards() {
+      if (fcFilter === 'ALL') return FLASHCARDS;
+      if (fcFilter === 'UNKNOWN') return FLASHCARDS.filter((_, i) => !state.knownCards.includes(i));
+      if (fcFilter === 'PART_A') return FLASHCARDS.filter(c => c.part === 'A');
+      if (fcFilter === 'PART_B') return FLASHCARDS.filter(c => c.part === 'B');
+      if (fcFilter === 'PART_C') return FLASHCARDS.filter(c => c.part === 'C');
+      if (fcFilter === 'PART_EB') return FLASHCARDS.filter(c => c.part === 'EB');
+      return FLASHCARDS.filter(c => c.unit.startsWith(fcFilter));
+    }
+
+
+    let excelSearch = '';
+    function renderExcel30() {
+      const data = window.EXCEL30_DATA;
+      if (!data) return;
+      const q = excelSearch.trim().toLowerCase();
+      const filtered = data.items.filter(it => !q || (it.title + ' ' + it.qHtml + ' ' + it.aHtml).toLowerCase().includes(q));
+      let html = `
+        <header class="lesson-header">
+          <div class="unit-tag">必修 A4 王牌實戰專區</div>
+          <h1 class="lesson-title">📊 HKDSE ICT 5** 試算表全攻略：30 大必考範例精解</h1>
+          <div class="goal-box"><strong>💡 溫習方法：</strong>先看「原題＋模擬試算表」，動筆想公式 2 分鐘，再點擊下方按鈕核對 5** 滿分公式與得分點！</div>
+        </header>
+
+        <div class="card-panel">
+          <div style="font-weight:700;font-size:15px;margin-bottom:8px;">🏆 考前速查：5** 試算表公式萬能心法總表</div>
+          ${data.tipsHtml}
+        </div>
+
+        <div style="margin:16px 0;">
+          <input id="excel-filter-input" class="search-input" type="search" value="${escapeHtml(excelSearch)}" placeholder="搜尋試算表範例（如 VLOOKUP、SUMIFS、RANK、電費、日期、混合參照…）" oninput="excelSearch=this.value;renderExcel30();" />
+        </div>
+      `;
+
+      filtered.forEach(it => {
+        html += `
+          <div class="example-card">
+            <div style="font-weight:700;font-size:16px;color:var(--primary,#0d6e6e);margin-bottom:8px;">${it.title}</div>
+            <div>${it.qHtml}</div>
+            <button class="reveal-btn" style="margin-top:8px;" onclick="toggleExcelAns(${it.num}, this)">👁️ 顯示 5** 標準答案與得分點</button>
+            <div id="ex-ans-${it.num}" class="ms-answer">${it.aHtml}</div>
+          </div>
+        `;
+      });
+
+      if (!filtered.length) {
+        html += `<div class="card-panel">找不到符合「${escapeHtml(excelSearch)}」的試算表範例。</div>`;
+      }
+      document.getElementById('main-content').innerHTML = html;
+      const inp = document.getElementById('excel-filter-input');
+      if (inp && excelSearch) { inp.focus(); inp.setSelectionRange(excelSearch.length, excelSearch.length); }
+    }
+
+    function toggleExcelAns(num, btn) {
+      const box = document.getElementById('ex-ans-' + num);
+      if (!box) return;
+      const open = box.classList.toggle('open');
+      btn.textContent = open ? '🙈 隱藏標準答案' : '👁️ 顯示 5** 標準答案與得分點';
+    }
+
+    function renderFlashcards() {
+      const list = getFilteredCards();
+      if (fcIndex >= list.length) fcIndex = 0;
+      const card = list[fcIndex];
+      const realIdx = card ? FLASHCARDS.indexOf(card) : -1;
+      const isKnown = state.knownCards.includes(realIdx);
+
+      let html = `
+        <header class="lesson-header">
+          <div class="unit-tag">5** 翻卡記憶系統</div>
+          <h1 class="lesson-title">🃏 必修 A・B・C 核心概念翻卡背誦（共 ${FLASHCARDS.length} 張）</h1>
+          <div style="font-size:14px;color:var(--muted-foreground,#616570);">點擊卡片翻面看 Marking Scheme 標準答案｜已熟背：<strong>${state.knownCards.length} / ${FLASHCARDS.length}</strong> 張</div>
+        </header>
+
+        <div class="fc-controls">
+          <div class="lab-tabs">
+            ${[
+              ['ALL', `全部 (${FLASHCARDS.length})`],
+              ['PART_A', '必修一 A（資訊處理）'],
+              ['PART_B', '必修二 B（電腦系統）'],
+              ['PART_C', '必修三 C（互聯網）'],
+              ['PART_EB', '選修 B（網頁開發）'],
+              ['C1.3', '專攻六大網絡部件'],
+              ['UNKNOWN', '只看未熟背']
+            ].map(([val, lbl]) => `<button class="lab-tab ${fcFilter === val ? 'active' : ''}" onclick="setFcFilter('${val}')">${lbl}</button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      if (!card) {
+        html += `<div class="card-panel" style="text-align:center;padding:36px;">🎉 你已經熟背此分類全部記憶卡！<br><br><button class="btn-primary" onclick="setFcFilter('ALL')">重溫全部卡片</button></div>`;
+      } else {
+        html += `
+          <div class="fc-stage">
+            <div class="fc-card" onclick="flipCard()">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="fc-badge">${card.unit} · 第 ${fcIndex + 1} / ${list.length} 張</span>
+                <span class="hw-tag">${fcFlipped ? '💡 標準答案' : '❓ 考點提問'}</span>
+              </div>
+              <div class="${fcFlipped ? 'fc-answer-body' : 'fc-body'}">
+                ${fcFlipped ? card.a : card.q}
+              </div>
+              <div class="fc-hint">${fcFlipped ? '點擊卡片翻回問題' : '先在腦海想出答案，再點擊卡片翻面核對'}</div>
+            </div>
+          </div>
+
+          <div class="fc-actions">
+            <button class="btn-secondary" onclick="stepCard(-1)">← 上一張</button>
+            <button class="btn-primary" onclick="flipCard()">🔄 翻面</button>
+            <button class="${isKnown ? 'btn-success' : 'btn-secondary'}" onclick="toggleKnownCard(${realIdx})">
+              ${isKnown ? '✓ 已熟背' : '○ 標記已熟背'}
+            </button>
+            <button class="btn-secondary" onclick="stepCard(1)">下一張 →</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    function setFcFilter(f) { fcFilter = f; fcIndex = 0; fcFlipped = false; renderFlashcards(); }
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcards(); }
+    function stepCard(delta) {
+      const len = getFilteredCards().length;
+      if (!len) return;
+      fcIndex = (fcIndex + delta + len) % len;
+      fcFlipped = false;
+      renderFlashcards();
+    }
+    function toggleKnownCard(realIdx) {
+      const i = state.knownCards.indexOf(realIdx);
+      if (i >= 0) state.knownCards.splice(i, 1);
+      else state.knownCards.push(realIdx);
+      saveState(true);
+      renderFlashcards();
+    }
+
+    // =========================================================================
+    // 12. QUIZ MODE & AUTOMATIC MISTAKE BANK
+    // =========================================================================
+    function renderQuizHome() {
+      document.getElementById('main-content').innerHTML = `
+        <header class="lesson-header">
+          <div class="unit-tag">HKDSE 實戰操練</div>
+          <h1 class="lesson-title">🧪 必修 A・B・C 模擬測驗（即時批改＋自動入錯題本）</h1>
+          <div style="font-size:14px;color:var(--muted-foreground,#616570);">每題附 5** Marking 解析；凡答錯題目會自動收錄至「📕 錯題本」，方便考前重做清零！</div>
+        </header>
+
+        <div class="hw-grid">
+          <div class="card-panel">
+            <div style="font-weight:700;font-size:16px;margin-bottom:6px;">📘 專攻必修一 A（資訊處理＋試算表＋SQL）</div>
+            <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">重點測試驗證/核對、二補碼溢位、多媒體計算、Excel 參照、SUMIFS、VLOOKUP 與 SQL HAVING。</p>
+            <button class="btn-primary" onclick="startQuiz('partA')">立即開始（8 題）</button>
+          </div>
+          <div class="card-panel">
+            <div style="font-weight:700;font-size:16px;margin-bottom:6px;">💻 專攻必修二 B（電腦系統基礎）</div>
+            <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">重點測試 CPU 暫存器、機器周期、虛擬記憶體、SSD vs HDD、OMR/RFID、處理模式與軟件授權。</p>
+            <button class="btn-primary" onclick="startQuiz('partB')">立即開始（8 題）</button>
+          </div>
+          <div class="card-panel">
+            <div style="font-weight:700;font-size:16px;margin-bottom:6px;">🌐 專攻必修三 C（互聯網與六大部件）</div>
+            <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">覆蓋六大網絡部件、分組交換、DNS、雲端、HTML/CSS、加密、2FA、傳輸計算與無痕模式陷阱。</p>
+            <button class="btn-primary" onclick="startQuiz('partC')">立即開始（20 題）</button>
+          </div>
+          <div class="card-panel">
+            <div style="font-weight:700;font-size:16px;margin-bottom:6px;">🏆 必修 A・B・C 綜合模擬卷（全部 ${QUIZ_BANK.length} 題）</div>
+            <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">一次過全科實戰操練，答錯自動收錄至雲端錯題本！</p>
+            <button class="btn-secondary" onclick="startQuiz('partEB')" style="margin-right:8px;">專攻選修 B（3 題）</button><button class="btn-primary" onclick="startQuiz('all')">挑戰全部 ${QUIZ_BANK.length} 題</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuiz(type) {
+      let pool = [...QUIZ_BANK];
+      if (type === 'partA') {
+        pool = QUIZ_BANK.filter(q => q.part === 'A');
+        quizModeLabel = '專攻必修一 A（資訊處理）';
+      } else if (type === 'partB') {
+        pool = QUIZ_BANK.filter(q => q.part === 'B');
+        quizModeLabel = '專攻必修二 B（電腦系統）';
+      } else if (type === 'partC') {
+        pool = QUIZ_BANK.filter(q => q.part === 'C');
+        quizModeLabel = '專攻必修三 C（互聯網）';
+      } else if (type === 'partEB') {
+        pool = QUIZ_BANK.filter(q => q.part === 'EB');
+        quizModeLabel = '專攻選修 B（網頁應用程式開發）';
+      } else if (type === 'mistakes') {
+        pool = QUIZ_BANK.filter(q => state.mistakes.includes(q.id));
+        quizModeLabel = '錯題本重做消滅戰';
+      } else {
+        quizModeLabel = '必修 A・B・C 綜合模擬卷';
+      }
+      quizSet = pool;
+      quizIdx = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      if (quizIdx >= quizSet.length) {
+        const pct = Math.round((quizScore / quizSet.length) * 100);
+        const grade = pct >= 90 ? '5** 級表現！' : (pct >= 75 ? '5 / 5* 級表現，非常穩妥！' : '繼續加油，去錯題本重溫失分點！');
+        document.getElementById('main-content').innerHTML = `
+          <div class="card-panel" style="text-align:center;padding:36px 24px;">
+            <div class="unit-tag">${quizModeLabel} · 測驗完成</div>
+            <h1 style="font-size:34px;margin:10px 0;">${quizScore} / ${quizSet.length} 分（${pct}%）</h1>
+            <p style="font-size:16px;font-weight:600;margin-bottom:20px;">${grade}</p>
+            <div class="fc-actions">
+              <button class="btn-primary" onclick="renderQuizHome()">再做另一份卷</button>
+              <button class="btn-secondary" onclick="switchMode('mistakes')">查看錯題本（${state.mistakes.length}）</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = quizSet[quizIdx];
+      document.getElementById('main-content').innerHTML = `
+        <header class="lesson-header">
+          <div class="lesson-meta-row">
+            <span class="unit-tag">${quizModeLabel} · 第 ${quizIdx + 1} / ${quizSet.length} 題（${q.tag}）</span>
+            <span style="font-size:13px;font-weight:600;">目前得分：${quizScore}</span>
+          </div>
+          <h1 class="lesson-title" style="font-size:20px;">${q.q}</h1>
+        </header>
+
+        <div id="quiz-opts">
+          ${q.opts.map((opt, i) => `<button id="qopt-${i}" class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`).join('')}
+        </div>
+        <div id="quiz-feedback"></div>
+      `;
+    }
+
+    function answerQuiz(choice) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizSet[quizIdx];
+      const isRight = choice === q.ans;
+
+      if (isRight) {
+        quizScore++;
+        // If user got a mistake right, remove it from mistake bank!
+        const mIdx = state.mistakes.indexOf(q.id);
+        if (mIdx >= 0) { state.mistakes.splice(mIdx, 1); saveState(true); }
+      } else {
+        if (!state.mistakes.includes(q.id)) { state.mistakes.push(q.id); saveState(true); }
+      }
+
+      q.opts.forEach((_, i) => {
+        const btn = document.getElementById('qopt-' + i);
+        btn.disabled = true;
+        if (i === q.ans) btn.classList.add('correct');
+        else if (i === choice && !isRight) btn.classList.add('wrong');
+      });
+
+      document.getElementById('quiz-feedback').innerHTML = `
+        <div class="quiz-explain">
+          <div style="font-weight:700;margin-bottom:6px;color:${isRight ? 'var(--success,#16803c)' : 'var(--error,#c9372c)'};">
+            ${isRight ? '✅ 答對了！滿分概念非常紮實！' : '❌ 答錯了，已自動收錄至「📕 錯題本」！'}
+          </div>
+          <div><strong>5** 解析：</strong>${q.exp}</div>
+          <div style="margin-top:14px;">
+            <button class="btn-primary" onclick="nextQuizQuestion()">${quizIdx + 1 < quizSet.length ? '下一題 →' : '查看總成績 →'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextQuizQuestion() {
+      quizIdx++;
+      quizAnswered = false;
+      renderQuizQuestion();
+    }
+
+    function renderMistakes() {
+      const items = QUIZ_BANK.filter(q => state.mistakes.includes(q.id));
+      let html = `
+        <header class="lesson-header">
+          <div class="lesson-meta-row">
+            <span class="unit-tag">專屬錯題本（自動記錄）</span>
+            ${items.length ? `<button class="btn-primary" onclick="startQuiz('mistakes')">🔥 重做全部錯題（答對即自動移除！）</button>` : ''}
+          </div>
+          <h1 class="lesson-title">📕 必修 A・B・C 自動錯題本（目前 ${items.length} 題）</h1>
+        </header>
+      `;
+
+      if (!items.length) {
+        html += `
+          <div class="card-panel" style="text-align:center;padding:36px;">
+            🌟 你的錯題本目前是空的！<br>
+            <span style="font-size:13.5px;color:var(--muted-foreground,#666);">去做模擬測驗，凡答錯的題目都會自動收錄在這裡。</span><br><br>
+            <button class="btn-primary" onclick="switchMode('quiz')">前往模擬測驗</button>
+          </div>
+        `;
+      } else {
+        items.forEach(q => {
+          html += `
+            <div class="card-panel">
+              <div class="unit-tag" style="margin-bottom:6px;">${q.tag}</div>
+              <div style="font-weight:700;margin-bottom:8px;">${q.q}</div>
+              <div style="font-size:13.5px;color:var(--success,#16803c);font-weight:600;margin-bottom:6px;">正確答案：${q.opts[q.ans]}</div>
+              <div style="font-size:13.5px;"><strong>5** 解析：</strong>${q.exp}</div>
+            </div>
+          `;
+        });
+      }
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 13. BOOTSTRAP
+    // =========================================================================
+    updateProgressUI();
+    renderSidebar();
+    switchMode(state.mode || 'notes');
+  </script>
+
+  <script type="module">
+    import * as firebaseSync from '/firebase-sync.js';
+    window.__firebaseSync = firebaseSync;
+    firebaseSync.initStudySync({
+      onUserChange(user) {
+        currentUser = user;
+        renderAuthBox();
+      },
+      onProgressData(data) {
+        if (data) {
+          state.mastered = data.mastered;
+          state.knownCards = data.knownCards;
+          state.mistakes = data.mistakes;
+        } else {
+          state.mastered = [];
+          state.knownCards = [];
+          state.mistakes = [];
+        }
+        updateProgressUI();
+        renderSidebar();
+        if (state.mode === 'notes') renderChapter();
+        else if (state.mode === 'flashcards') renderFlashcards();
+        else if (state.mode === 'mistakes') renderMistakes();
+      },
+      onSyncError(msg) {
+        setSyncStatus('雲端同步權限或連線錯誤，請重新整理或重新登入。', true);
+      }
+    });
+  </script>
+</body>
+</html>

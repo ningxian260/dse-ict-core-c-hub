@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C1.4 TCP/IP 四層模型 ＋ 電路交換 vs 分組交換 互動圖解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .hidden { display: none; }
+
+  /* TCP/IP 4-layer */
+  .tcp-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
+  @media (max-width: 640px) { .tcp-grid { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 7px; }
+  .l-btn {
+    text-align: left;
+    border: 2px solid var(--border);
+    background: #fff;
+    border-radius: 11px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .l-btn:hover { border-color: #94a3b8; }
+  .l-btn.active { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+  .l-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13.5px; }
+  .l-tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+  .l-btn.active .l-tag { background: #2563eb; color: #fff; }
+  .l-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .detail-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .analogy {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  /* Switching Tab */
+  .sw-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sw-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sw-btn.active { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+  .sw-stage {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .sw-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; background: #fff; }
+  .sw-table th, .sw-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+  .sw-table th { background: #e2e8f0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">📦 C1.4 互動圖解：TCP/IP 四層模型 ＋ 電路交換 vs 分組交換</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tcp', this)">① TCP/IP 四層模型（寄快遞比喻）</button>
+    <button class="tab-btn" onclick="switchTab('sw', this)">② 電路交換 vs 分組交換（數據包交換）</button>
+  </div>
+
+  <!-- TAB 1: TCP/IP -->
+  <div id="tab-tcp" class="tcp-grid">
+    <div class="stack" id="tcp-stack"></div>
+    <div class="detail-box" id="tcp-detail"></div>
+  </div>
+
+  <!-- TAB 2: SWITCHING -->
+  <div id="tab-sw" class="hidden">
+    <div class="sw-bar">
+      <button class="sw-btn active" onclick="showSw('circuit', this)">☎️ 電路交換（Circuit Switching）</button>
+      <button class="sw-btn" onclick="showSw('packet', this)">📦 分組交換 / 數據包交換（Packet Switching）</button>
+    </div>
+    <div id="sw-stage" class="sw-stage"></div>
+  </div>
+</div>
+
+<script>
+  const LAYERS = [
+    {
+      num: '第 4 層（最頂層）',
+      name: '應用層（Application Layer）',
+      proto: 'HTTP/HTTPS, FTP, SMTP/IMAP, DNS',
+      unit: '數據（Data）',
+      func: '直接面向用戶的應用程式提供網絡服務與介面（例如瀏覽網頁、收發電郵、檔案傳輸、域名解析）。',
+      analogy: '📝 <strong>寄快遞比喻：</strong>你在家裡<strong>寫好信的內容</strong>（決定要寄什麼資訊）。'
+    },
+    {
+      num: '第 3 層',
+      name: '傳輸層（Transport Layer）',
+      proto: 'TCP（可靠重傳）、UDP（高速即時）',
+      unit: '區段（Segment）',
+      func: '負責<strong>端對端（End-to-End）</strong>通訊：將大檔案<strong>分割成小數據包</strong>並加上序號；接收端負責<strong>按序重組</strong>、錯誤檢查及<strong>漏包重傳（TCP）</strong>，並透過<strong>埠號（Port）</strong>交給正確程式。',
+      analogy: '📦 <strong>寄快遞比喻：</strong>把大件貨物<strong>拆成 3 個紙箱</strong>，貼上「1/3、2/3、3/3」編號，少了一箱就要求重寄！'
+    },
+    {
+      num: '第 2 層',
+      name: '互聯網層（Internet Layer）',
+      proto: 'IP（IPv4 / IPv6）、ICMP',
+      unit: '數據包（Packet）',
+      func: '負責<strong>邏輯定址（加上來源及目標 IP 位址）</strong>與<strong>跨網絡路由（Routing）</strong>，由路由器決定數據包前往目的地的最佳路徑。',
+      analogy: '🏷️ <strong>寄快遞比喻：</strong>在每個紙箱外貼上<strong>寄件人與收件人的詳細地址（IP）</strong>，由物流中心（路由器）規劃跨城市路線！'
+    },
+    {
+      num: '第 1 層（最底層）',
+      name: '網絡存取層（Network Access Layer）',
+      proto: 'Ethernet（乙太網）、Wi-Fi',
+      unit: '訊框（Frame）→ 位元（Bits）',
+      func: '負責在同一區域網絡（LAN）內透過<strong>實體位址（MAC 位址）</strong>傳送訊框，並把數據轉換為電訊號、光訊號或無線電波在實體媒介（網線／光纖／Wi-Fi）上傳輸。',
+      analogy: '🚚 <strong>寄快遞比喻：</strong>把紙箱搬上<strong>貨車／飛機（網線／Wi-Fi）</strong>，真正在馬路上開出去！'
+    }
+  ];
+
+  function renderTcp(idx) {
+    document.getElementById('tcp-stack').innerHTML = LAYERS.map((l, i) => `
+      <button class="l-btn ${i===idx?'active':''}" onclick="renderTcp(${i})">
+        <div class="l-top">
+          <span>${l.name}</span>
+          <span class="l-tag">${l.num}</span>
+        </div>
+        <div class="l-sub">代表協定：${l.proto}</div>
+      </button>
+    `).join('');
+    const cur = LAYERS[idx];
+    document.getElementById('tcp-detail').innerHTML = `
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;color:#1e3a8a;">${cur.name}</div>
+      <div><strong>📌 核心功能（5** 必背）：</strong>${cur.func}</div>
+      <div style="margin-top:6px;"><strong>🔑 代表協定：</strong><code>${cur.proto}</code></div>
+      <div style="margin-top:6px;"><strong>📦 數據單位：</strong>${cur.unit}</div>
+      <div class="analogy">${cur.analogy}</div>
+    `;
+  }
+
+  function showSw(mode, btn) {
+    document.querySelectorAll('.sw-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const visual = mode === 'circuit' ? `
+      <div style="background:#fff;border:2px solid #f59e0b;border-radius:12px;padding:12px;text-align:center;">
+        <div style="font-weight:800;font-size:14px;color:#b45309;margin-bottom:6px;">☎️ 電路交換（線路交換）：通話前先「獨佔」一條專屬通道！</div>
+        <div style="font-family:monospace;font-size:14px;font-weight:800;color:#0f172a;padding:8px;background:#fffbeb;border-radius:8px;">
+          👨🏻 發送端 ═══════════ 專屬獨佔線路（別人不能用！） ═══════════ 👩🏻 接收端
+        </div>
+        <div style="font-size:12.5px;color:#475569;margin-top:8px;">
+          ✅ <strong>優點</strong>：連線穩定、延遲低、數據按順序到達（適合傳統固網電話）。<br>
+          ❌ <strong>缺點</strong>：<strong>頻寬利用率低</strong>（就算雙方沉默不說話，線路仍被霸佔浪費）；中途節點故障就會整條斷線！
+        </div>
+      </div>
+    ` : `
+      <div style="background:#fff;border:2px solid #10b981;border-radius:12px;padding:12px;text-align:center;">
+        <div style="font-weight:800;font-size:14px;color:#047857;margin-bottom:6px;">📦 分組交換（數據包交換）：切成小包、各自尋路、共享頻寬！</div>
+        <div style="font-family:monospace;font-size:13px;font-weight:800;color:#0f172a;padding:8px;background:#ecfdf5;border-radius:8px;line-height:1.7;">
+          👨🏻 切包 [P1][P2][P3] ──▶ [P1] 走路線 A ──▶ 👩🏻 按序重組 [P1][P2][P3]<br>
+          　　　　　　　　　　　├──▶ [P2] 走路線 B ──┘（若 P2 遺失則重傳！）<br>
+          　　　　　　　　　　　└──▶ [P3] 繞開故障點走路線 C ──┘
+        </div>
+        <div style="font-size:12.5px;color:#475569;margin-top:8px;">
+          ✅ <strong>優點</strong>：<strong>頻寬利用率極高</strong>（多人共享同一條線路）、<strong>容錯力強</strong>（一條路壞了自動繞路，互聯網就是用它！）。<br>
+          ❌ <strong>缺點</strong>：數據包可能亂序到達或有輕微延遲（抖動），需額外標頭（Overhead）記錄 IP 與序號。
+        </div>
+      </div>
+    `;
+
+    document.getElementById('sw-stage').innerHTML = visual + `
+      <table class="sw-table">
+        <thead>
+          <tr><th>比較項目</th><th>電路交換（Circuit Switching）</th><th>分組交換（Packet Switching）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>傳輸方式</strong></td><td>先建立專屬固定路徑，全程獨佔</td><td>切成小數據包，各自獨立尋路，到達後重組</td></tr>
+          <tr><td><strong>頻寬利用率</strong></td><td>較低（空閒時線路仍被霸佔浪費）</td><td><strong>極高</strong>（多用戶動態共享線路頻寬）</td></tr>
+          <tr><td><strong>容錯能力</strong></td><td>低（路徑中任一節點故障即斷線）</td><td><strong>高</strong>（路由器可自動改道繞過故障點）</td></tr>
+          <tr><td><strong>典型應用</strong></td><td>傳統固網電話系統（PSTN）</td><td><strong>互聯網（Internet）</strong>、網頁、電郵</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  function switchTab(t, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-tcp').classList.toggle('hidden', t !== 'tcp');
+    document.getElementById('tab-sw').classList.toggle('hidden', t !== 'sw');
+  }
+
+  renderTcp(0);
+  showSw('circuit', document.querySelector('.sw-btn'));
+</script>
+</body>
+</html>

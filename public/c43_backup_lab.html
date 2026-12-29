@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C4.3 完整／增量／差異備份 視覺圖解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 6px; }
+  .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+
+  .mode-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .m-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .m-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+  .crash-btn {
+    margin-left: auto;
+    border: none;
+    background: #ef4444;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .crash-btn:hover { background: #dc2626; }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 620px) { .days-grid { grid-template-columns: repeat(2, 1fr); } }
+  .day-card {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    transition: all 0.25s;
+  }
+  .day-card.needed {
+    border-color: #10b981;
+    background: #ecfdf5;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    transform: translateY(-2px);
+  }
+  .day-card.skipped { opacity: 0.45; }
+  .day-name { font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+  .day-type { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+
+  .blocks { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; min-height: 32px; }
+  .blk {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .bA { background: #3b82f6; }
+  .bB { background: #f59e0b; }
+  .bC { background: #8b5cf6; }
+  .bD { background: #10b981; }
+
+  .tag-need {
+    display: inline-block;
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #10b981;
+    color: #fff;
+  }
+
+  .summary {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #2563eb;
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">💾 完整備份 vs 增量備份 vs 差異備份：積木圖解</h1>
+  <p class="sub">假設：週日有舊檔案 <strong>A</strong>，週一新增 <strong>B</strong>，週二新增 <strong>C</strong>，週三新增 <strong>D</strong>。點右上角紅色按鈕模擬<strong>週四硬碟崩潰要還原</strong>！</p>
+
+  <div class="mode-bar">
+    <button class="m-btn active" onclick="setMode('full', this)">📦 完整備份（Full）</button>
+    <button class="m-btn" onclick="setMode('inc', this)">⚡ 增量備份（Incremental）</button>
+    <button class="m-btn" onclick="setMode('diff', this)">⚖️ 差異備份（Differential）</button>
+    <button class="crash-btn" onclick="toggleCrash()">💥 模擬週四崩潰：看要拿幾份還原！</button>
+  </div>
+
+  <div id="days" class="days-grid"></div>
+  <div id="summary" class="summary"></div>
+</div>
+
+<script>
+  const DATA = {
+    full: {
+      days: [
+        { name: '星期日', type: '完整備份', blks: ['A'], need: false },
+        { name: '星期一', type: '完整備份', blks: ['A','B'], need: false },
+        { name: '星期二', type: '完整備份', blks: ['A','B','C'], need: false },
+        { name: '星期三', type: '完整備份', blks: ['A','B','C','D'], need: true }
+      ],
+      normal: '<strong>📦 完整備份（Full Backup）：</strong>每天都把電腦裡<strong>全部檔案</strong>重新備份一次（共佔 <strong>10 塊</strong>空間）→ <strong>備份最慢、最佔空間</strong>。',
+      crash: '<strong>💥 週四還原結果：只需拿出「星期三」那 1 份！</strong><br>✅ <strong>還原速度最快</strong>（直接讀 1 份就找回 A+B+C+D），但平時最佔硬碟空間！'
+    },
+    inc: {
+      days: [
+        { name: '星期日', type: '完整備份', blks: ['A'], need: true },
+        { name: '星期一', type: '增量備份', blks: ['B'], need: true },
+        { name: '星期二', type: '增量備份', blks: ['C'], need: true },
+        { name: '星期三', type: '增量備份', blks: ['D'], need: true }
+      ],
+      normal: '<strong>⚡ 增量備份（Incremental Backup）：</strong>每天只備份「自<strong>上一次任何備份</strong>後」新增的檔案（總共只佔 <strong>4 塊</strong>空間！）→ <strong>備份最快、最省空間</strong>。',
+      crash: '<strong>💥 週四還原結果：必須按順序拿齊全部 4 份（週日 A ＋ 週一 B ＋ 週二 C ＋ 週三 D）！</strong><br>🐢 <strong>還原最慢</strong>（而且中間只要有任何 1 份損壞，後面的資料就還原不了！）。'
+    },
+    diff: {
+      days: [
+        { name: '星期日', type: '完整備份', blks: ['A'], need: true },
+        { name: '星期一', type: '差異備份', blks: ['B'], need: false },
+        { name: '星期二', type: '差異備份', blks: ['B','C'], need: false },
+        { name: '星期三', type: '差異備份', blks: ['B','C','D'], need: true }
+      ],
+      normal: '<strong>⚖️ 差異備份（Differential Backup）：</strong>每天備份「自<strong>上一次完整備份（週日）</strong>後」的所有變動（共佔 <strong>7 塊</strong>空間）→ <strong>備份速度與空間居中</strong>。',
+      crash: '<strong>💥 週四還原結果：只需拿 2 份（星期日完整 A ＋ 星期三最後一份差異 B+C+D）！</strong><br>⚖️ <strong>還原較快</strong>（週一、週二的備份不用管），是速度與空間的最佳折衷！'
+    }
+  };
+
+  let curMode = 'full';
+  let crashed = false;
+
+  function render() {
+    const info = DATA[curMode];
+    document.getElementById('days').innerHTML = info.days.map(d => {
+      const cls = crashed ? (d.need ? 'needed' : 'skipped') : '';
+      return `
+        <div class="day-card ${cls}">
+          <div class="day-name">${d.name}</div>
+          <div class="day-type">${d.type}</div>
+          <div class="blocks">${d.blks.map(b => `<span class="blk b${b}">${b}</span>`).join('')}</div>
+          ${crashed && d.need ? '<span class="tag-need">✅ 還原必拿</span>' : ''}
+        </div>
+      `;
+    }).join('');
+    document.getElementById('summary').innerHTML = crashed ? info.crash : info.normal;
+  }
+
+  function setMode(m, btn) {
+    curMode = m;
+    crashed = false;
+    document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    render();
+  }
+
+  function toggleCrash() {
+    crashed = !crashed;
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

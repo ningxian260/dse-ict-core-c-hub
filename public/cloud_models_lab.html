@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IaaS vs PaaS vs SaaS 互動分層圖解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --provider: #2563eb;
+    --provider-bg: #dbeafe;
+    --provider-border: #93c5fd;
+    --user: #ea580c;
+    --user-bg: #ffedd5;
+    --user-border: #fdba74;
+    --accent: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .legend {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .pill-user { background: var(--user-bg); color: #9a3412; border: 1px solid var(--user-border); }
+  .pill-prov { background: var(--provider-bg); color: #1e40af; border: 1px solid var(--provider-border); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot-user { background: var(--user); }
+  .dot-prov { background: var(--provider); }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+
+  /* Stack Grid */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 640px) {
+    .stack-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .col {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .col:hover { transform: translateY(-2px); border-color: #94a3b8; }
+  .col.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    background: #faf5ff;
+  }
+  .col-head {
+    text-align: center;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 2px;
+  }
+  .col-name { font-size: 14px; font-weight: 800; }
+  .col-sub { font-size: 11px; color: var(--muted); }
+  .layer {
+    padding: 6px 6px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .layer.user {
+    background: var(--user-bg);
+    color: #9a3412;
+    border: 1px solid var(--user-border);
+  }
+  .layer.prov {
+    background: var(--provider-bg);
+    color: #1e40af;
+    border: 1px solid var(--provider-border);
+  }
+
+  /* Detail Card */
+  .detail-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .detail-card { grid-template-columns: 1fr; }
+  }
+  .detail-title { font-size: 15px; font-weight: 800; margin: 0 0 6px; color: #0f172a; }
+  .analogy-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #78350f;
+  }
+  .meta-list {
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 0;
+    padding-left: 18px;
+  }
+  .meters {
+    margin-top: 10px;
+    display: grid;
+    gap: 6px;
+  }
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .meter-label { width: 78px; color: var(--muted); }
+  .bar-bg { flex: 1; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+  /* Role Matcher */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) {
+    .role-grid { grid-template-columns: 1fr; }
+  }
+  .role-btn {
+    text-align: left;
+    border: 2px solid var(--border);
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .role-btn:hover { border-color: #94a3b8; }
+  .role-btn.active { border-color: var(--accent); background: #faf5ff; }
+  .role-emoji { font-size: 22px; margin-bottom: 4px; }
+  .role-name { font-size: 13.5px; font-weight: 800; margin-bottom: 3px; }
+  .role-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .role-ans {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1 class="title">☁️ 雲端服務模式分層圖解：IaaS vs PaaS vs SaaS</h1>
+    <div class="legend">
+      <span class="pill pill-user"><span class="dot dot-user"></span>用戶自行管理</span>
+      <span class="pill pill-prov"><span class="dot dot-prov"></span>雲端服務商包辦</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('stack', this)">① 分層責任積木圖 ＋ 吃披薩比喻</button>
+    <button class="tab-btn" onclick="switchTab('role', this)">② 實戰場景：誰該選哪一種？</button>
+  </div>
+
+  <!-- TAB 1: STACK -->
+  <div id="tab-stack">
+    <div class="stack-grid" id="stack-grid"></div>
+    <div class="detail-card" id="detail-card"></div>
+  </div>
+
+  <!-- TAB 2: ROLE MATCHER -->
+  <div id="tab-role" class="hidden">
+    <div class="role-grid">
+      <button class="role-btn active" onclick="selectRole(0, this)">
+        <div class="role-emoji">🛠️</div>
+        <div class="role-name">大型企業系統管理員</div>
+        <div class="role-desc">需要完全自訂 Linux 作業系統、防火牆規則和底層設定，但不想自己花錢買實體伺服器機櫃。</div>
+      </button>
+      <button class="role-btn" onclick="selectRole(1, this)">
+        <div class="role-emoji">💻</div>
+        <div class="role-name">新創公司程式開發者</div>
+        <div class="role-desc">只想專心寫網站／App 程式碼並快速上線，完全不想煩惱安裝作業系統、更新補丁或架設伺服器。</div>
+      </button>
+      <button class="role-btn" onclick="selectRole(2, this)">
+        <div class="role-emoji">🎒</div>
+        <div class="role-name">一般中學生／上班族</div>
+        <div class="role-desc">只想打開瀏覽器就能寫報告、收發電郵、做簡報，完全不懂寫程式也不管背後的系統。</div>
+      </button>
+    </div>
+    <div class="role-ans" id="role-ans"></div>
+  </div>
+</div>
+
+<script>
+  const LAYERS = [
+    '6. 個人數據與檔案',
+    '5. 應用程式碼',
+    '4. 開發／運行環境',
+    '3. 作業系統（OS）',
+    '2. 虛擬化與儲存空間',
+    '1. 實體硬件與網絡'
+  ];
+
+  // userCount = how many top layers are managed by User
+  const MODELS = [
+    {
+      id: 'onprem',
+      name: '傳統自建機房',
+      sub: 'On-Premises',
+      userCount: 6,
+      analogy: '🏠 <strong>在家從頭自己做披薩</strong>：自己買麵粉起司、買烤箱、付水電費、自己烤完還要洗碗——<strong>100% 全自己管</strong>，最自由但最花錢最累！',
+      provider: '無（全部硬件與軟件都要自己購買與維護）',
+      user: '從機房冷氣、實體伺服器、OS 到應用程式全部自己管',
+      examples: '學校或公司機房裡自己買的實體伺服器',
+      control: 100,
+      ease: 15
+    },
+    {
+      id: 'iaas',
+      name: 'IaaS',
+      sub: '基礎設施即服務',
+      userCount: 4,
+      analogy: '🍳 <strong>租一間設備齊全的共享廚房</strong>：服務商提供房子、烤箱、水電（虛擬機 VM、硬件、儲存、網絡）；你自己帶食譜和食材進去煮（自己裝作業系統 OS、部署程式、管數據）。',
+      provider: '虛擬機器（VM）、實體伺服器硬件、儲存空間、網絡',
+      user: '作業系統（OS）、運行環境、應用程式、數據',
+      examples: 'AWS EC2、Google Compute Engine、Microsoft Azure VM',
+      control: 80,
+      ease: 45
+    },
+    {
+      id: 'paas',
+      name: 'PaaS',
+      sub: '平台即服務',
+      userCount: 2,
+      analogy: '🛵 <strong>叫外賣披薩送到家</strong>：服務商連麵團、烤爐、大廚都搞定，直接烤好送到門口（硬件 + OS + 數據庫／編譯器全包）；你只需準備餐桌開吃（只需專注寫應用程式碼與管數據）。',
+      provider: '硬件 ＋ 作業系統（OS）＋ 開發／運行環境（如數據庫、編譯器）',
+      user: '只需專注編寫及管理<strong>應用程式碼</strong>與<strong>數據</strong>',
+      examples: 'Google App Engine、Vercel、Heroku',
+      control: 50,
+      ease: 78
+    },
+    {
+      id: 'saas',
+      name: 'SaaS',
+      sub: '軟件即服務',
+      userCount: 1,
+      analogy: '🍽️ <strong>直接去披薩餐廳堂食</strong>：服務商連桌子、服務員、洗碗都全包（整套現成軟件）；你人坐下來點餐直接吃就行（打開瀏覽器就用，只需管理自己的個人檔案）。',
+      provider: '整套可直接透過瀏覽器使用的完整軟件（底層到程式全包）',
+      user: '只需<strong>使用軟件</strong>及管理<strong>個人檔案／數據</strong>',
+      examples: 'Google Docs、Microsoft 365、Gmail、Canva',
+      control: 15,
+      ease: 100
+    }
+  ];
+
+  let selectedId = 'iaas';
+
+  function renderStack() {
+    const grid = document.getElementById('stack-grid');
+    grid.innerHTML = MODELS.map(m => {
+      const blocks = LAYERS.map((lbl, idx) => {
+        const isUser = idx < m.userCount;
+        return `<div class="layer ${isUser ? 'user' : 'prov'}">${lbl}</div>`;
+      }).join('');
+      return `
+        <div class="col ${m.id === selectedId ? 'selected' : ''}" onclick="selectModel('${m.id}')">
+          <div class="col-head">
+            <div class="col-name">${m.name}</div>
+            <div class="col-sub">${m.sub}</div>
+          </div>
+          ${blocks}
+        </div>
+      `;
+    }).join('');
+
+    const cur = MODELS.find(m => m.id === selectedId);
+    document.getElementById('detail-card').innerHTML = `
+      <div>
+        <div class="detail-title">🔍 ${cur.name}（${cur.sub}）</div>
+        <div class="analogy-box">${cur.analogy}</div>
+        <div class="meters">
+          <div class="meter-row">
+            <span class="meter-label">用戶控制權</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:${cur.control}%;background:#ea580c;"></div></div>
+            <span>${cur.control}%</span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">省心程度</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:${cur.ease}%;background:#2563eb;"></div></div>
+            <span>${cur.ease}%</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <ul class="meta-list">
+          <li><strong>🔵 服務商包辦：</strong>${cur.provider}</li>
+          <li><strong>🟠 用戶自行管理：</strong>${cur.user}</li>
+          <li><strong>📌 DSE 常見例子：</strong>${cur.examples}</li>
+        </ul>
+      </div>
+    `;
+  }
+
+  function selectModel(id) {
+    selectedId = id;
+    renderStack();
+  }
+
+  const ROLES = [
+    '✅ <strong>最適合選用：IaaS（基礎設施即服務）</strong><br>原因：因為企業需要自行安裝與高度自訂<strong>作業系統（OS）</strong>和底層設定，同時又想省去購買和維護實體伺服器的高昂成本，所以租用雲端虛擬機器（如 AWS EC2、Google Compute Engine）最合適！',
+    '✅ <strong>最適合選用：PaaS（平台即服務）</strong><br>原因：開發者不想浪費時間管理硬件、作業系統或安裝數據庫環境，只想<strong>專注編寫應用程式碼</strong>並一鍵部署上線（如 Google App Engine、Vercel、Heroku），PaaS 正是為程式開發者量身訂造的！',
+    '✅ <strong>最適合選用：SaaS（軟件即服務）</strong><br>原因：一般用戶不需要寫程式或維護系統，只要打開瀏覽器就能直接使用現成軟件並管理自己的檔案（如 Google Docs、Gmail、Canva），開箱即用最省心！'
+  ];
+
+  function selectRole(idx, btn) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('role-ans').innerHTML = ROLES[idx];
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-stack').classList.toggle('hidden', tab !== 'stack');
+    document.getElementById('tab-role').classList.toggle('hidden', tab !== 'role');
+  }
+
+  renderStack();
+  document.getElementById('role-ans').innerHTML = ROLES[0];
+</script>
+</body>
+</html>

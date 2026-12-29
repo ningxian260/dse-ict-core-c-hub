@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HKDSE ICT 卷二 A 官方考試標準畫圖大全</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 8px; }
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .stage {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ans-btn {
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .note {
+    margin-top: 10px;
+    text-align: left;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    color: #1e3a8a;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">📐 HKDSE ICT 卷二 A 官方考試標準畫圖大全（100% 還原考卷畫法！）</h1>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab(0, this)">① 2025 真題：會員—相片—留言（| 與 O）</button>
+    <button class="tab-btn" onclick="showTab(1, this)">② 帶屬性橢圓 ER 圖（主鍵底線）</button>
+    <button class="tab-btn" onclick="showTab(2, this)">③ 資料庫結構圖（Schema：FK→PK 箭頭）</button>
+  </div>
+
+  <!-- TAB 0: 2025 Q1a Exam Authentic SVG -->
+  <div id="t0">
+    <div class="toggle-row">
+      <span style="font-size:13px;font-weight:700;color:#334155;">2025 HKDSE 卷二 A 第 1(a) 題（4 分）—— 藍色線條為考生須補畫的滿分答案：</span>
+      <button class="ans-btn" onclick="toggleAns(this)">🙈 隱藏答案（看原題）</button>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 680 310" width="100%" style="max-width:660px;height:auto;">
+        <!-- GIVEN TOP ROW (Black = Printed on Exam Paper) -->
+        <!-- Entity: 會員 -->
+        <rect x="40" y="30" width="110" height="46" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="95" y="59" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">會員</text>
+
+        <!-- Line 會員 to 提交 -->
+        <line x1="150" y1="53" x2="285" y2="53" stroke="#0f172a" stroke-width="2"/>
+        <!-- Mandatory bar | + 1 -->
+        <line x1="185" y1="39" x2="185" y2="67" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="185" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">1</text>
+
+        <!-- Diamond: 提交 -->
+        <polygon points="340,21 395,53 340,85 285,53" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="340" y="59" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">提交</text>
+
+        <!-- Line 提交 to 相片 -->
+        <line x1="395" y1="53" x2="530" y2="53" stroke="#0f172a" stroke-width="2"/>
+        <!-- Optional circle O + M -->
+        <circle cx="492" cy="53" r="8" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="492" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">M</text>
+
+        <!-- Entity: 相片 -->
+        <rect x="530" y="30" width="110" height="46" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="585" y="59" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">相片</text>
+
+        <!-- GIVEN BOTTOM ENTITY: 留言 -->
+        <rect x="285" y="240" width="110" height="46" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="340" y="269" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">留言</text>
+
+        <!-- STUDENT ANSWER GROUP (Blue = Full-Marks Drawing) -->
+        <g id="ans-2025">
+          <!-- Left branch: 會員 -> 寫下 -> 留言 -->
+          <line x1="95" y1="76" x2="95" y2="263" stroke="#2563eb" stroke-width="2.4"/>
+          <line x1="95" y1="263" x2="285" y2="263" stroke="#2563eb" stroke-width="2.4"/>
+          <!-- Mandatory bar | + 1 near 會員 -->
+          <line x1="81" y1="104" x2="109" y2="104" stroke="#2563eb" stroke-width="2.4"/>
+          <text x="122" y="109" font-size="14" font-weight="800" fill="#2563eb">1</text>
+          <!-- Diamond: 寫下 -->
+          <polygon points="95,134 148,166 95,198 42,166" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+          <text x="95" y="172" text-anchor="middle" font-size="15" font-weight="800" fill="#1d4ed8">寫下</text>
+          <!-- Optional circle O + M near 留言 -->
+          <circle cx="242" cy="263" r="8" fill="#fff" stroke="#2563eb" stroke-width="2.4"/>
+          <text x="242" y="245" text-anchor="middle" font-size="14" font-weight="800" fill="#2563eb">M</text>
+
+          <!-- Right branch: 相片 -> 擁有 -> 留言 -->
+          <line x1="585" y1="76" x2="585" y2="263" stroke="#2563eb" stroke-width="2.4"/>
+          <line x1="585" y1="263" x2="395" y2="263" stroke="#2563eb" stroke-width="2.4"/>
+          <!-- Mandatory bar | + 1 near 相片 -->
+          <line x1="571" y1="104" x2="599" y2="104" stroke="#2563eb" stroke-width="2.4"/>
+          <text x="558" y="109" text-anchor="end" font-size="14" font-weight="800" fill="#2563eb">1</text>
+          <!-- Diamond: 擁有 -->
+          <polygon points="585,134 638,166 585,198 532,166" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+          <text x="585" y="172" text-anchor="middle" font-size="15" font-weight="800" fill="#1d4ed8">擁有</text>
+          <!-- Optional circle O + M near 留言 -->
+          <circle cx="438" cy="263" r="8" fill="#fff" stroke="#2563eb" stroke-width="2.4"/>
+          <text x="438" y="245" text-anchor="middle" font-size="14" font-weight="800" fill="#2563eb">M</text>
+        </g>
+      </svg>
+    </div>
+    <div class="note">
+      ✅ <strong>滿分 4 分檢查點：</strong>① 畫出 2 個菱形並填動詞（<code>寫下</code>、<code>擁有</code>）；② 靠近 <code>會員</code> 與 <code>相片</code> 兩端各畫 <strong>豎線 <code>|</code> ＋ <code>1</code></strong>（每個留言必屬 1 名會員及 1 張相片）；③ 靠近 <code>留言</code> 兩端各畫 <strong>空心圓 <code>O</code> ＋ <code>M</code></strong>（可為零個或多個留言）；④ 題目說「不用畫屬性」就絕不畫橢圓！
+    </div>
+  </div>
+
+  <!-- TAB 1: ER Diagram WITH Attributes -->
+  <div id="t1" class="hidden">
+    <div class="stage">
+      <svg viewBox="0 0 680 260" width="100%" style="max-width:660px;height:auto;">
+        <!-- STUDENT Entity -->
+        <rect x="85" y="105" width="110" height="44" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="140" y="133" text-anchor="middle" font-size="15" font-weight="700">STUDENT</text>
+        <!-- Attributes for STUDENT -->
+        <line x1="115" y1="105" x2="75" y2="55" stroke="#0f172a" stroke-width="1.6"/>
+        <ellipse cx="65" cy="40" rx="46" ry="20" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="65" y="45" text-anchor="middle" font-size="13" font-weight="800" text-decoration="underline" fill="#92400e">StudID</text>
+
+        <line x1="165" y1="105" x2="195" y2="55" stroke="#0f172a" stroke-width="1.6"/>
+        <ellipse cx="205" cy="40" rx="46" ry="20" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="205" y="45" text-anchor="middle" font-size="13">SName</text>
+
+        <line x1="140" y1="149" x2="140" y2="198" stroke="#0f172a" stroke-width="1.6"/>
+        <ellipse cx="140" cy="218" rx="52" ry="20" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="140" y="223" text-anchor="middle" font-size="12.5" fill="#475569">Age (衍生)</text>
+
+        <!-- Relationship: 借閱 -->
+        <line x1="195" y1="127" x2="290" y2="127" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="225" cy="127" r="7" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+        <text x="225" y="110" text-anchor="middle" font-size="13" font-weight="700">M</text>
+
+        <polygon points="340,97 390,127 340,157 290,127" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+        <text x="340" y="132" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">借閱</text>
+
+        <line x1="390" y1="127" x2="485" y2="127" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="455" cy="127" r="7" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+        <text x="455" y="110" text-anchor="middle" font-size="13" font-weight="700">N</text>
+
+        <!-- BOOK Entity -->
+        <rect x="485" y="105" width="110" height="44" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="540" y="133" text-anchor="middle" font-size="15" font-weight="700">BOOK</text>
+
+        <line x1="515" y1="105" x2="485" y2="55" stroke="#0f172a" stroke-width="1.6"/>
+        <ellipse cx="475" cy="40" rx="46" ry="20" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="475" y="45" text-anchor="middle" font-size="13" font-weight="800" text-decoration="underline" fill="#92400e">BookID</text>
+
+        <line x1="565" y1="105" x2="605" y2="55" stroke="#0f172a" stroke-width="1.6"/>
+        <ellipse cx="615" cy="40" rx="46" ry="20" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="615" y="45" text-anchor="middle" font-size="13">Title</text>
+      </svg>
+    </div>
+    <div class="note">
+      ✅ <strong>帶屬性 ER 圖必背細節：</strong>① <strong>主鍵（PK）橢圓內的名稱必須加底線</strong>（如 <u><code>StudID</code></u>、<u><code>BookID</code></u>）；② <strong>衍生屬性</strong>（如由出生日算出的 <code>Age</code>）畫<strong>虛線橢圓</strong>；③ 若有多值屬性（如多個電話）畫雙線橢圓。
+    </div>
+  </div>
+
+  <!-- TAB 2: Database Schema Diagram -->
+  <div id="t2" class="hidden">
+    <div class="stage">
+      <svg viewBox="0 0 680 230" width="100%" style="max-width:660px;height:auto;">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <!-- Table 1: MEMBER -->
+        <rect x="20" y="25" width="170" height="32" fill="#1e3a8a" rx="4"/>
+        <text x="105" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">MEMBER（會員）</text>
+        <rect x="20" y="57" width="170" height="75" fill="#fff" stroke="#1e3a8a" stroke-width="1.8"/>
+        <text x="32" y="80" font-size="13" font-weight="800" text-decoration="underline" fill="#b45309">MID (PK)</text>
+        <text x="32" y="102" font-size="13" fill="#0f172a">MName</text>
+        <text x="32" y="122" font-size="13" fill="#0f172a">Email</text>
+
+        <!-- Table 2: PHOTO -->
+        <rect x="255" y="25" width="170" height="32" fill="#0f766e" rx="4"/>
+        <text x="340" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">PHOTO（相片）</text>
+        <rect x="255" y="57" width="170" height="95" fill="#fff" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="267" y="80" font-size="13" font-weight="800" text-decoration="underline" fill="#b45309">PID (PK)</text>
+        <text x="267" y="102" font-size="13" fill="#0f172a">Title</text>
+        <text x="267" y="122" font-size="13" fill="#0f172a">UploadDate</text>
+        <text x="267" y="142" font-size="13" font-weight="700" fill="#2563eb">MID (FK)</text>
+
+        <!-- Table 3: COMMENT -->
+        <rect x="490" y="25" width="175" height="32" fill="#6d28d9" rx="4"/>
+        <text x="577" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">COMMENT（留言）</text>
+        <rect x="490" y="57" width="175" height="115" fill="#fff" stroke="#6d28d9" stroke-width="1.8"/>
+        <text x="502" y="80" font-size="13" font-weight="800" text-decoration="underline" fill="#b45309">CID (PK)</text>
+        <text x="502" y="102" font-size="13" fill="#0f172a">Content</text>
+        <text x="502" y="122" font-size="13" font-weight="700" fill="#2563eb">PID (FK)</text>
+        <text x="502" y="142" font-size="13" font-weight="700" fill="#2563eb">MID (FK)</text>
+
+        <!-- FK -> PK Arrows -->
+        <path d="M 255 137 L 222 137 L 222 75 L 194 75" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+        <path d="M 490 117 L 456 117 L 456 75 L 429 75" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+        <path d="M 577 172 L 577 205 L 105 205 L 105 136" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+    <div class="note">
+      ✅ <strong>資料庫結構圖（Database Schema Diagram）必背規則：</strong>箭頭方向永遠是 <strong>從外鍵（FK）指向被參照表的主鍵（PK）</strong>！上圖正是 2025 真題（會員—相片—留言）轉成資料表後的標準結構圖。
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(idx, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    [0,1,2].forEach(i => document.getElementById('t' + i).classList.toggle('hidden', i !== idx));
+  }
+  function toggleAns(btn) {
+    const g = document.getElementById('ans-2025');
+    const hidden = g.style.display === 'none';
+    g.style.display = hidden ? 'inline' : 'none';
+    btn.textContent = hidden ? '🙈 隱藏答案（看原題）' : '👁️ 顯示滿分畫法';
+  }
+</script>
+</body>
+</html>

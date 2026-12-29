@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C4.2 數碼證書、數碼簽署與 2FA 視覺圖解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  .title { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .hidden { display: none; }
+
+  .stage {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .act-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .act-btn.active-ok { background: #10b981; color: #fff; border-color: #10b981; }
+  .act-btn.active-bad { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+  .flow {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .node {
+    flex: 1;
+    min-width: 155px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .node.ok { border-color: #10b981; background: #ecfdf5; }
+  .node.bad { border-color: #ef4444; background: #fef2f2; }
+  .node.info { border-color: #3b82f6; background: #eff6ff; }
+  .ico { font-size: 26px; margin-bottom: 4px; }
+  .arrow { display: flex; align-items: center; font-size: 20px; font-weight: 800; color: #64748b; }
+
+  .callout {
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .callout-ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .callout-bad { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  /* 2FA Picker */
+  .f-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 620px) { .f-grid { grid-template-columns: 1fr; } }
+  .f-col {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .f-head { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .f-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    padding: 6px 9px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .f-item.picked { background: #2563eb; color: #fff; border-color: #2563eb; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">🪪 C4.2 視覺圖解：數碼證書（CA）、數碼簽署與 2FA 雙重認證</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('cert', this)">① 數碼證書 ＋ CA（電子護照）</button>
+    <button class="tab-btn" onclick="switchTab('sig', this)">② 數碼簽署（防竄改實測！）</button>
+    <button class="tab-btn" onclick="switchTab('tfa', this)">③ 2FA 三大因素組合測試</button>
+  </div>
+
+  <!-- TAB 1: CERT & CA -->
+  <div id="tab-cert" class="stage">
+    <div class="btn-row">
+      <button id="btn-real" class="act-btn active-ok" onclick="renderCert(true)">✅ 連線正牌銀行網站</button>
+      <button id="btn-fake" class="act-btn" onclick="renderCert(false)">❌ 連線黑客假冒釣魚網站</button>
+    </div>
+    <div id="cert-body"></div>
+  </div>
+
+  <!-- TAB 2: DIGITAL SIGNATURE -->
+  <div id="tab-sig" class="stage hidden">
+    <div class="btn-row">
+      <button id="btn-clean" class="act-btn active-ok" onclick="renderSig(false)">✅ 正常傳送（金額 $1,000 未被改）</button>
+      <button id="btn-hack" class="act-btn" onclick="renderSig(true)">😈 模擬黑客偷改金額為 $9,000！</button>
+    </div>
+    <div id="sig-body"></div>
+  </div>
+
+  <!-- TAB 3: 2FA -->
+  <div id="tab-tfa" class="stage hidden">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">👇 任選 <strong>2 項</strong>登入方式，馬上測試算不算真正的 <strong>雙重認證（2FA）</strong>！</div>
+    <div class="f-grid">
+      <div class="f-col">
+        <div class="f-head" style="color:#1d4ed8;">🧠 你所知道的（Know）</div>
+        <button class="f-item" onclick="toggle2FA('密碼', 'know', this)">🔑 登入密碼</button>
+        <button class="f-item" onclick="toggle2FA('安全問題', 'know', this)">❓ 安全問題（母校名稱）</button>
+      </div>
+      <div class="f-col">
+        <div class="f-head" style="color:#b45309;">📱 你所擁有的（Have）</div>
+        <button class="f-item" onclick="toggle2FA('手機 SMS OTP', 'have', this)">📲 手機一次性密碼 OTP</button>
+        <button class="f-item" onclick="toggle2FA('保安編碼器', 'have', this)">💳 銀行保安編碼器</button>
+      </div>
+      <div class="f-col">
+        <div class="f-head" style="color:#047857;">🧬 你本身的特徵（Are）</div>
+        <button class="f-item" onclick="toggle2FA('指紋辨識', 'are', this)">👆 指紋辨識</button>
+        <button class="f-item" onclick="toggle2FA('Face ID 人臉', 'are', this)">👤 面容辨識 Face ID</button>
+      </div>
+    </div>
+    <div id="tfa-res" class="callout callout-ok">請從上方任選 2 項登入方式來測試！</div>
+  </div>
+</div>
+
+<script>
+  function renderCert(isReal) {
+    document.getElementById('btn-real').className = 'act-btn' + (isReal ? ' active-ok' : '');
+    document.getElementById('btn-fake').className = 'act-btn' + (!isReal ? ' active-bad' : '');
+    document.getElementById('cert-body').innerHTML = isReal ? `
+      <div class="flow">
+        <div class="node info">
+          <div class="ico">🏦</div>
+          <strong>正牌銀行遞出「電子護照」</strong><br>
+          域名：hsbc.com.hk<br>含網站公鑰 ＋ 有效期 ＋ CA 簽署
+        </div>
+        <div class="arrow">➜</div>
+        <div class="node ok">
+          <div class="ico">🏛️</div>
+          <strong>瀏覽器向 CA 核對鋼印</strong><br>
+          受信任核證機關（CA）確認：<br>「這張證書是真的、沒過期！」
+        </div>
+        <div class="arrow">➜</div>
+        <div class="node ok">
+          <div class="ico">🔒</div>
+          <strong>驗證通過！亮起 HTTPS 鎖頭</strong><br>
+          安全取得銀行公鑰，建立加密連線
+        </div>
+      </div>
+      <div class="callout callout-ok">
+        ✅ <strong>生活比喻：</strong>數碼證書＝<strong>護照</strong>，核證機關（CA）＝<strong>政府入境處</strong>。只要入境處鋼印是真的，就能驗證網站真實身份，防止連到假網站！
+      </div>
+    ` : `
+      <div class="flow">
+        <div class="node bad">
+          <div class="ico">🎣</div>
+          <strong>假網站遞出偽造證書</strong><br>
+          假域名：hsbc-1ogin.com<br>沒有正規 CA 簽署！
+        </div>
+        <div class="arrow">➜</div>
+        <div class="node bad">
+          <div class="ico">🏛️❌</div>
+          <strong>瀏覽器核對失敗！</strong><br>
+          域名不符 ／ 未獲 CA 信任
+        </div>
+        <div class="arrow">➜</div>
+        <div class="node bad">
+          <div class="ico">🚨</div>
+          <strong>彈出紅色安全警告</strong><br>
+          「您的連線不是私人連線！」
+        </div>
+      </div>
+      <div class="callout callout-bad">
+        ❌ <strong>防假網站原理：</strong>黑客無法偽造正規 CA 的數碼簽署，瀏覽器一眼就能識破假證書並警告用戶！
+      </div>
+    `;
+  }
+
+  function renderSig(tampered) {
+    document.getElementById('btn-clean').className = 'act-btn' + (!tampered ? ' active-ok' : '');
+    document.getElementById('btn-hack').className = 'act-btn' + (tampered ? ' active-bad' : '');
+    document.getElementById('sig-body').innerHTML = `
+      <div class="flow">
+        <div class="node info">
+          <div class="ico">👩🏻‍💻✍️</div>
+          <strong>1. Alice 簽署</strong><br>
+          合約「$1,000」算出指紋 <code>#A8F2</code><br>
+          用 <strong>Alice 私鑰</strong>加密封章
+        </div>
+        <div class="arrow">➜</div>
+        <div class="node ${tampered ? 'bad' : 'ok'}">
+          <div class="ico">${tampered ? '😈✏️' : '📨'}</div>
+          <strong>2. 互聯網傳送中</strong><br>
+          ${tampered ? '黑客偷改合約為 <strong>$9,000</strong>！<br>新指紋變成 <code>#99X1</code>' : '合約完好無缺送達<br>金額仍是 <strong>$1,000</strong>'}
+        </div>
+        <div class="arrow">➜</div>
+        <div class="node ${tampered ? 'bad' : 'ok'}">
+          <div class="ico">${tampered ? '🚨' : '👨🏻‍💻✅'}</div>
+          <strong>3. Bob 用 Alice 公鑰驗證</strong><br>
+          解開印章得原指紋 <code>#A8F2</code><br>
+          ${tampered ? '對比新指紋 <code>#99X1</code> → <strong>不吻合！報錯！</strong>' : '對比收到的 <code>#A8F2</code> → <strong>完全一致！</strong>'}
+        </div>
+      </div>
+      <div class="callout ${tampered ? 'callout-bad' : 'callout-ok'}">
+        ${tampered
+          ? '🚨 <strong>完整性保護生效！</strong>只要文件被偷改了一個字，Hash 摘要就會完全變樣，接收方立刻發現被竄改！'
+          : '✅ <strong>三大特性全部達成：</strong>① <strong>身份驗證</strong>（確定是 Alice 私鑰簽的）；② <strong>數據完整性</strong>（指紋一致未被竄改）；③ <strong>不可否認性</strong>（Alice 事後不能賴帳）！'}
+      </div>
+    `;
+  }
+
+  let picked = [];
+  function toggle2FA(label, type, btn) {
+    const idx = picked.findIndex(p => p.label === label);
+    if (idx >= 0) {
+      picked.splice(idx, 1);
+      btn.classList.remove('picked');
+    } else {
+      if (picked.length >= 2) {
+        const old = picked.shift();
+        document.querySelectorAll('.f-item').forEach(b => {
+          if (b.textContent.includes(old.label)) b.classList.remove('picked');
+        });
+      }
+      picked.push({ label, type });
+      btn.classList.add('picked');
+    }
+    const res = document.getElementById('tfa-res');
+    if (picked.length < 2) {
+      res.className = 'callout callout-ok';
+      res.innerHTML = `已選 <strong>${picked.length}</strong> 項（${picked.map(p=>p.label).join('、') || '無'}），請再選 ${2 - picked.length} 項！`;
+    } else if (picked[0].type === picked[1].type) {
+      res.className = 'callout callout-bad';
+      res.innerHTML = `❌ <strong>這不算 2FA！</strong>「${picked[0].label}」和「${picked[1].label}」都屬於<strong>同一類別（${picked[0].type.toUpperCase()}）</strong>！DSE 必考：必須跨<strong>兩種不同類別</strong>才算雙重認證！`;
+    } else {
+      res.className = 'callout callout-ok';
+      res.innerHTML = `✅ <strong>標準雙重認證（2FA）！</strong>結合了「${picked[0].label}（${picked[0].type.toUpperCase()}）」＋「${picked[1].label}（${picked[1].type.toUpperCase()}）」，即使密碼外洩黑客仍無法登入！`;
+    }
+  }
+
+  function switchTab(t, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['cert', 'sig', 'tfa'].forEach(k => {
+      document.getElementById('tab-' + k).classList.toggle('hidden', k !== t);
+    });
+  }
+
+  renderCert(true);
+  renderSig(false);
+</script>
+</body>
+</html>

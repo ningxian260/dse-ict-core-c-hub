@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HKDSE ICT 必修 A・B・C ＋ 選修 A・B 5** 完整溫習站</title>
-  <meta name="description" content="HKDSE ICT 新制（2025+）必修部分單元 C 互聯網及其應用完整互動溫習網站：14 課精講筆記、六大網絡部件實時模擬、翻卡背誦與實戰測驗。" />
+  <title>HKDSE ICT 必修 A–E ＋ 選修 A–C 5** 完整溫習站</title>
+  <meta name="description" content="HKDSE ICT 2027 必修 A 至 E、選修 A 至 C，附指南題號索引、算法追蹤、SQL 實作與分課練習。" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -929,7 +929,7 @@
     <aside id="sidebar" class="sidebar" aria-label="課程導覽">
       <div class="brand-header">
         <div class="brand-eyebrow">HKDSE ICT 新制 2025+</div>
-        <h2 class="brand-title">必修 A・B・C ＋ 選修 A・B</h2>
+        <h2 class="brand-title">必修 A–E ＋ 選修 A–C</h2>
         <div class="progress-wrap">
           <div class="progress-meta">
             <span>全單元溫習進度</span>
@@ -956,13 +956,13 @@
         </button>
       </nav>
 
-      <div class="part-switcher" role="tablist" aria-label="選擇單元">
-        <button id="part-ALL" class="part-pill active" onclick="setPartFilter('ALL')">全部 (83)</button>
+      <details style="margin:8px 14px;color:inherit"><summary style="cursor:pointer;font-weight:700">2027 指南 · 236 題定位</summary><p>必修輸入 128，選修輸入 A13、B7 或 C16。</p><input style="width:100%;padding:7px" placeholder="輸入題號" oninput="lookup27(this.value)"><div id="matches27" style="max-height:160px;overflow:auto"></div></details><div class="part-switcher"  role="tablist" aria-label="選擇單元">
+        <button id="part-ALL" class="part-pill active" onclick="setPartFilter('ALL')">全部</button>
         <button id="part-A" class="part-pill" onclick="setPartFilter('A')">必修一 A</button>
         <button id="part-B" class="part-pill" onclick="setPartFilter('B')">必修二 B</button>
         <button id="part-C" class="part-pill" onclick="setPartFilter('C')">必修三 C</button>
-        <button id="part-EA" class="part-pill" onclick="setPartFilter('EA')">⭐ 選修 A：數據庫</button>
-        <button id="part-EB" class="part-pill" onclick="setPartFilter('EB')">選修 B：網絡</button>
+        <button id="part-D" class="part-pill" onclick="setPartFilter('D')">必修 D 程式</button><button id="part-E" class="part-pill" onclick="setPartFilter('E')">必修 E 社會</button><button id="part-EA" class="part-pill" onclick="setPartFilter('EA')">⭐ 選修 A：數據庫</button>
+        <button id="part-EC" class="part-pill" onclick="setPartFilter('EC')">選修 C 算法</button><button id="part-EB" class="part-pill" onclick="setPartFilter('EB')">選修 B：網頁</button>
       </div>
 
       <div class="search-box">
@@ -983,7 +983,7 @@
     </div>
   </div>
 
-  <script src="/data-core-a.js"></script>
+  <script src="/sg27.js"></script><script src="/data-core-a.js"></script>
   <script src="/data-core-b.js"></script>
   <script src="/diagrams.js"></script>
   <script src="/curriculum-full.js"></script>
@@ -1390,7 +1390,17 @@
   <a href="index.html" target="_blank">
     <img src="img/logo.png" alt="學校校徽說明">
   </a>
-</body>
+<script>
+function jumpGuide(){
+ const key=location.hash.slice(1).toUpperCase().match(/^SG([ABC]?\d+)$/)?.[1];
+ if(key && map27[key]){
+   const id=map27[key][0];
+   currentPart='ALL';openChapter(id);
+ }
+}
+window.addEventListener('hashchange',jumpGuide);
+jumpGuide();
+</script></body>
 </html>`,
         tables: [
           {
@@ -1849,7 +1859,9 @@
         if (!CHAPTERS.some(c => c.id === ec.id)) CHAPTERS.push(ec);
       });
     }
-    const PO = { A: 0, B: 1, C: 2, EA: 3, EB: 4 };
+    CHAPTERS.push(...lessons27);
+    const PO={A:0,B:1,C:2,D:3,E:4,EA:5,EB:6,EC:7};
+    document.getElementById('part-ALL').textContent='全部 '+CHAPTERS.length;
     CHAPTERS.sort((a, b) => {
       if (PO[a.part] !== PO[b.part]) return (PO[a.part] ?? 9) - (PO[b.part] ?? 9);
       return a.id.localeCompare(b.id, undefined, { numeric: true });
@@ -1890,10 +1902,16 @@
       { id: 'QE5', part: 'C', tag: 'C4.3 備份策略', q: '週日做完整備份，週一至週五每日做「差異備份（Differential Backup）」。若週四故障，還原最少需要哪幾份備份？', opts: ['A. 週日完整＋週一＋週二＋週三（共 4 份）', 'B. 週日完整＋週三差異（共 2 份）', 'C. 只需要週三差異（共 1 份）', 'D. 無法還原'], ans: 1, exp: '差異備份每次包含自上次完整備份後的所有變更，故還原只需「<strong>最近完整備份＋最後一次差異備份</strong>」共 2 份。' }
     );
 
+    QUIZ_BANK.push(...[{"id": "SG27Q0", "part": "D", "tag": "D · 2027 原創練習", "q": "i 初值 1，每輪先輸出 i 再加 2，只要 i 不大於 6 便繼續。離開時 i 是多少？", "opts": ["A. 5", "B. 6", "C. 7", "D. 8"], "ans": 2, "exp": "依次輸出 1、3、5，最後加到 7，條件變假。分清最後輸出和最終變量。"}, {"id": "SG27Q1", "part": "D", "tag": "D · 2027 原創練習", "q": "找出非空陣列的最大值，若全部可能為負數，初值選哪個最穩妥？", "opts": ["A. 0", "B. 首個元素", "C. 元素個數", "D. −1"], "ans": 1, "exp": "在 [−8,−3] 中用 0 會錯誤回傳不存在的值。"}, {"id": "SG27Q2", "part": "D", "tag": "D · 2027 原創練習", "q": "合法整數為 1 至 10，要同時檢查兩端及緊鄰界外值，哪一組最合適？", "opts": ["A. 1,5,10", "B. 2,9", "C. 0,11", "D. 0,1,10,11"], "ans": 3, "exp": "兩個合法邊界及兩個界外值各測一次，另可補正常值 5。"}, {"id": "SG27Q3", "part": "D", "tag": "D · 2027 原創練習", "q": "升序 [2,5,7,9,11] 對分搜尋 9，第一個中點值是甚麼？", "opts": ["A. 7", "B. 5", "C. 9", "D. 11"], "ans": 0, "exp": "索引 0 至 4，中點 2，值 7。下一步只看索引 3 至 4。"}, {"id": "SG27Q4", "part": "D", "tag": "D · 2027 原創練習", "q": "兩列平行陣列只有姓名被重新排序，最直接後果是甚麼？", "opts": ["A. 容量減少", "B. 索引失效不能讀", "C. 姓名與分數對錯人", "D. 數據自動同步"], "ans": 2, "exp": "索引仍能使用，但同一索引不再保證代表同一人。"}, {"id": "SG27Q5", "part": "E", "tag": "E · 2027 原創練習", "q": "網課只有聲音沒有字幕，哪項改動最直接改善聽障學生的存取？", "opts": ["A. 提高音量", "B. 同步字幕", "C. 更快網絡", "D. 加密影片"], "ans": 1, "exp": "字幕提供相同內容的文字渠道，網速並未處理聽覺障礙。"}, {"id": "SG27Q6", "part": "E", "tag": "E · 2027 原創練習", "q": "在真實街景上疊加路線箭頭屬於哪項？", "opts": ["A. AR", "B. VR", "C. OCR", "D. 3D 打印"], "ans": 0, "exp": "仍然看見真實場景，虛擬資訊只是附加層。"}, {"id": "SG27Q7", "part": "E", "tag": "E · 2027 原創練習", "q": "預測上課日人流的模型只用假期資料訓練，首要問題是甚麼？", "opts": ["A. 字體過小", "B. 數據太多", "C. 網絡太慢", "D. 樣本缺乏代表性"], "ans": 3, "exp": "假期和上課日的出行規律不同，需要涵蓋目標情境。"}, {"id": "SG27Q8", "part": "E", "tag": "E · 2027 原創練習", "q": "免費取得的軟件，僅憑這項資料能確定甚麼？", "opts": ["A. 可更改源碼", "B. 可重新出售", "C. 本次取得不用付費", "D. 必屬開源"], "ans": 2, "exp": "價格和再分發權是不同問題，必須查閱授權條款。"}, {"id": "SG27Q9", "part": "EA", "tag": "EA · 2027 原創練習", "q": "左連接後，某學生沒有報名，該組 COUNT(*) 和 COUNT(R.cid) 分別是多少？R.cid 是右表主鍵的一部分。", "opts": ["A. 0 和 0", "B. 1 和 0", "C. 1 和 1", "D. 0 和 1"], "ans": 1, "exp": "左連接保留一行，但右表欄位是 NULL。"}, {"id": "SG27Q10", "part": "EA", "tag": "EA · 2027 原創練習", "q": "每人每課只報一次，姓名只依賴學號。以學號及課號為唯一候選鍵的報名表包含姓名，違反哪項 2NF 要求？", "opts": ["A. 原子性", "B. 禁止外鍵", "C. 禁止空值", "D. 消除部分相依"], "ans": 3, "exp": "學號只是組合鍵的一部分，姓名應放在學生表。"}, {"id": "SG27Q11", "part": "EA", "tag": "EA · 2027 原創練習", "q": "找出全部並列最高分者，哪個條件合適？", "opts": ["A. score=(SELECT MAX(score) FROM R)", "B. score IS NULL", "C. score=0", "D. score=AVG(score)"], "ans": 0, "exp": "子查詢先求最大值，所有相等記錄都保留。假定至少有一筆已知分數。"}, {"id": "SG27Q12", "part": "EC", "tag": "EC · 2027 原創練習", "q": "堆疊依次推入 A、B，彈出一次再推入 C。下次彈出甚麼？", "opts": ["A. A", "B. B", "C. C", "D. 空"], "ans": 2, "exp": "彈出 B 後剩 A，再推 C，因此頂端為 C。"}, {"id": "SG27Q13", "part": "EC", "tag": "EC · 2027 原創練習", "q": "環形隊列容量 5，下一寫入位置為索引 4。成功寫入後，下一位置是？", "opts": ["A. 0", "B. 1", "C. 4", "D. 5"], "ans": 0, "exp": "(4+1) MOD 5 = 0。寫入位置與元素數目要分開記。"}, {"id": "SG27Q14", "part": "EC", "tag": "EC · 2027 原創練習", "q": "三行四欄，行列從 0 起，逐行存放，位置 (2,1) 的一維索引是？", "opts": ["A. 6", "B. 7", "C. 8", "D. 9"], "ans": 3, "exp": "跳過兩整行共八格，再加一格。"}, {"id": "SG27Q15", "part": "EC", "tag": "EC · 2027 原創練習", "q": "模組尚未完成，以固定答案代替它測試呼叫端，此替代物是甚麼？", "opts": ["A. 斷點", "B. 存根", "C. 編譯器", "D. 感應器"], "ans": 1, "exp": "存根模擬被呼叫模組，棚架則提供測試環境。"}, {"id": "SG27Q16", "part": "EC", "tag": "EC · 2027 原創練習", "q": "升序冒泡由左往右掃一輪，[3,1,4,2] 變成甚麼？", "opts": ["A. 1,2,3,4", "B. 3,1,2,4", "C. 1,3,2,4", "D. 1,3,4,2"], "ans": 2, "exp": "3 與 1 交換，3 與 4 不換，4 與 2 交換。"}]);
+    FLASHCARDS.push(...cards27);
     let currentPart = 'ALL';
+    function lookup27(v){
+      const k=v.trim().toUpperCase().replace(/^Q/,'');
+      document.getElementById('matches27').innerHTML=Object.entries(map27).filter(([n])=>n.startsWith(k)).map(([n,[id,t]])=>`<button class="chapter-item" onclick="setPartFilter('ALL');openChapter('${id}')">${n} · ${t}</button>`).join('')||'找不到題號';
+    }
     function setPartFilter(part) {
       currentPart = part;
-      ['ALL', 'A', 'B', 'C', 'EB', 'EA'].forEach(p => {
+      ['ALL', 'A', 'B', 'C','D','E','EA','EB','EC'].forEach(p => {
         const b = document.getElementById('part-' + p);
         if (b) b.classList.toggle('active', p === part);
       });
@@ -2118,9 +2136,13 @@
           </header>
       `;
 
-      if(ch.part==='EA'){
+      if(ch.part==='EA'&&!ch.id.startsWith('EA27.')){
         const q=({EA1:1,EA2:19,EA3a:34,EA3b:44,EA3c:50,EA3d:54,EA4:14,EA5:55,EA6:25,EA7:42,EA8:47,EA9:26,EA10:56,EA11:31,EA12:16})[ch.id]||1;
         html+=`<section class="card-panel" style="border-left:4px solid #08756a;margin:12px 0"><strong>SG2025 · 數據庫 58 題自測</strong><p>先試答，再看例子。可按題號搜尋及標記重練。</p><a style="color:#08756a;font-weight:bold" href="/guide.html#${q}" target="_blank" rel="noopener">從 Q${q} 開始 ↗</a>　<a href="/db-lab.html" target="_blank" rel="noopener">零基礎實驗室 ↗</a></section>`;
+      }
+      if(!ch.id.includes('27.')){
+        const first27=lessons27.find(c=>c.part===ch.part);
+        if(first27)html+=`<button class="btn-secondary" onclick="openChapter('${first27.id}')">2027 指南 · 本單元分課溫習 →</button>`;
       }
       // Interactive Labs embedded in specific key lessons
       if (ch.interactive === 'c13-lab') {
@@ -2153,7 +2175,7 @@
         html += buildA43LabHTML();
       }
 
-      if (ch.part === 'EA') {
+      if (ch.part === 'EA'&&!ch.id.startsWith('EA27.')) {
         const step = ({EA1:0, EA2:0, EA3a:4, EA3b:2, EA3c:1, EA3d:4, EA4:3, EA5:4, EA12:3})[ch.id] ?? 5;
         html += `<section class="lab-panel"><a href="/db-lab.html#${step}" target="_blank" rel="noopener">校園報名處 · 全頁開啟互動練習 ↗</a>
           <iframe title="數據庫零基礎實驗室" src="/db-lab.html#${step}" style="width:100%;height:660px;border:0"></iframe></section>`;
@@ -2178,7 +2200,7 @@
 
       // Exam Traps & Memory Chant
       if ((ch.trapsHtml && ch.trapsHtml.length) || ch.chant) {
-        html += `<h2 class="sec-title">二、DSE 高頻易錯陷阱與 5** 必背口訣（普通話版）</h2>`;
+        html += `<h2 class="sec-title">二、重點回顧與常見誤解</h2>`;
         (ch.trapsHtml || []).forEach(t => {
           html += `<div class="trap-box">${t}</div>`;
         });
@@ -2791,6 +2813,7 @@
     function getFilteredCards() {
       if (fcFilter === 'ALL') return FLASHCARDS;
       if (fcFilter === 'UNKNOWN') return FLASHCARDS.filter((_, i) => !state.knownCards.includes(i));
+      if(fcFilter.startsWith('PART_'))return FLASHCARDS.filter(c=>c.part===fcFilter.slice(5));
       if (fcFilter === 'PART_A') return FLASHCARDS.filter(c => c.part === 'A');
       if (fcFilter === 'PART_B') return FLASHCARDS.filter(c => c.part === 'B');
       if (fcFilter === 'PART_C') return FLASHCARDS.filter(c => c.part === 'C');
@@ -2858,7 +2881,7 @@
       let html = `
         <header class="lesson-header">
           <div class="unit-tag">5** 翻卡記憶系統</div>
-          <h1 class="lesson-title">🃏 必修 A・B・C 核心概念翻卡背誦（共 ${FLASHCARDS.length} 張）</h1>
+          <h1 class="lesson-title">🃏 全科核心概念翻卡背誦（共 ${FLASHCARDS.length} 張）</h1>
           <div style="font-size:14px;color:var(--muted-foreground,#616570);">點擊卡片翻面看 Marking Scheme 標準答案｜已熟背：<strong>${state.knownCards.length} / ${FLASHCARDS.length}</strong> 張</div>
         </header>
 
@@ -2869,7 +2892,7 @@
               ['PART_A', '必修一 A（資訊處理）'],
               ['PART_B', '必修二 B（電腦系統）'],
               ['PART_C', '必修三 C（互聯網）'],
-              ['PART_EB', '選修 B（網頁開發）'],
+              ['PART_D','必修 D'],['PART_E','必修 E'],['PART_EA','選修 A'],['PART_EC','選修 C'],['PART_EB', '選修 B（網頁開發）'],
               ['C1.3', '專攻六大網絡部件'],
               ['UNKNOWN', '只看未熟背']
             ].map(([val, lbl]) => `<button class="lab-tab ${fcFilter === val ? 'active' : ''}" onclick="setFcFilter('${val}')">${lbl}</button>`).join('')}
@@ -2932,30 +2955,30 @@
       document.getElementById('main-content').innerHTML = `
         <header class="lesson-header">
           <div class="unit-tag">HKDSE 實戰操練</div>
-          <h1 class="lesson-title">🧪 必修 A・B・C 模擬測驗（即時批改＋自動入錯題本）</h1>
-          <div style="font-size:14px;color:var(--muted-foreground,#616570);">每題附 5** Marking 解析；凡答錯題目會自動收錄至「📕 錯題本」，方便考前重做清零！</div>
+          <h1 class="lesson-title">🧪 全科分題練習（即時批改＋自動入錯題本）</h1>
+          <div style="font-size:14px;color:var(--muted-foreground,#616570);">每題附參考解析；凡答錯題目會自動收錄至「📕 錯題本」，方便考前重做清零！</div>
         </header>
 
         <div class="hw-grid">
           <div class="card-panel">
             <div style="font-weight:700;font-size:16px;margin-bottom:6px;">📘 專攻必修一 A（資訊處理＋試算表＋SQL）</div>
             <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">重點測試驗證/核對、二補碼溢位、多媒體計算、Excel 參照、SUMIFS、VLOOKUP 與 SQL HAVING。</p>
-            <button class="btn-primary" onclick="startQuiz('partA')">立即開始（8 題）</button>
+            <button class="btn-primary" onclick="startQuiz('partA')">立即開始（${QUIZ_BANK.filter(q=>q.part==='A').length} 題）</button>
           </div>
           <div class="card-panel">
             <div style="font-weight:700;font-size:16px;margin-bottom:6px;">💻 專攻必修二 B（電腦系統基礎）</div>
             <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">重點測試 CPU 暫存器、機器周期、虛擬記憶體、SSD vs HDD、OMR/RFID、處理模式與軟件授權。</p>
-            <button class="btn-primary" onclick="startQuiz('partB')">立即開始（8 題）</button>
+            <button class="btn-primary" onclick="startQuiz('partB')">立即開始（${QUIZ_BANK.filter(q=>q.part==='B').length} 題）</button>
           </div>
           <div class="card-panel">
             <div style="font-weight:700;font-size:16px;margin-bottom:6px;">🌐 專攻必修三 C（互聯網與六大部件）</div>
             <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">覆蓋六大網絡部件、分組交換、DNS、雲端、HTML/CSS、加密、2FA、傳輸計算與無痕模式陷阱。</p>
-            <button class="btn-primary" onclick="startQuiz('partC')">立即開始（20 題）</button>
+            <button class="btn-primary" onclick="startQuiz('partC')">立即開始（${QUIZ_BANK.filter(q=>q.part==='C').length} 題）</button>
           </div>
           <div class="card-panel">
-            <div style="font-weight:700;font-size:16px;margin-bottom:6px;">🏆 必修 A・B・C 綜合模擬卷（全部 ${QUIZ_BANK.length} 題）</div>
+            <div style="font-weight:700;font-size:16px;margin-bottom:6px;">🏆 全科綜合練習（全部 ${QUIZ_BANK.length} 題）</div>
             <p style="font-size:13.5px;color:var(--muted-foreground,#616570);margin:0 0 14px;">一次過全科實戰操練，答錯自動收錄至雲端錯題本！</p>
-            <button class="btn-secondary" onclick="startQuiz('partEB')" style="margin-right:8px;">專攻選修 B（3 題）</button><button class="btn-primary" onclick="startQuiz('all')">挑戰全部 ${QUIZ_BANK.length} 題</button>
+            <button class="btn-secondary" style="margin:3px" onclick="startQuiz('partD')">必修 D</button><button class="btn-secondary" style="margin:3px" onclick="startQuiz('partE')">必修 E</button><button class="btn-secondary" style="margin:3px" onclick="startQuiz('partEA')">選修 A</button><button class="btn-secondary" style="margin:3px" onclick="startQuiz('partEC')">選修 C</button><button class="btn-secondary" onclick="startQuiz('partEB')" style="margin-right:8px;">專攻選修 B（3 題）</button><button class="btn-primary" onclick="startQuiz('all')">挑戰全部 ${QUIZ_BANK.length} 題</button>
           </div>
         </div>
       `;
@@ -2972,6 +2995,8 @@
       } else if (type === 'partC') {
         pool = QUIZ_BANK.filter(q => q.part === 'C');
         quizModeLabel = '專攻必修三 C（互聯網）';
+      } else if(['partD','partE','partEA','partEC'].includes(type)){
+        pool=QUIZ_BANK.filter(q=>q.part===type.slice(4));quizModeLabel=type.slice(4)+' · 2027 原創練習';
       } else if (type === 'partEB') {
         pool = QUIZ_BANK.filter(q => q.part === 'EB');
         quizModeLabel = '專攻選修 B（網頁應用程式開發）';
@@ -2979,7 +3004,7 @@
         pool = QUIZ_BANK.filter(q => state.mistakes.includes(q.id));
         quizModeLabel = '錯題本重做消滅戰';
       } else {
-        quizModeLabel = '必修 A・B・C 綜合模擬卷';
+        quizModeLabel = '全科綜合練習';
       }
       quizSet = pool;
       quizIdx = 0;
@@ -2991,7 +3016,7 @@
     function renderQuizQuestion() {
       if (quizIdx >= quizSet.length) {
         const pct = Math.round((quizScore / quizSet.length) * 100);
-        const grade = pct >= 90 ? '5** 級表現！' : (pct >= 75 ? '5 / 5* 級表現，非常穩妥！' : '繼續加油，去錯題本重溫失分點！');
+        const grade = pct >= 90 ? '本組掌握良好，試換情境再做一次。' : (pct >= 75 ? '重做失分題，再練習書面解釋。' : '繼續加油，去錯題本重溫失分點！');
         document.getElementById('main-content').innerHTML = `
           <div class="card-panel" style="text-align:center;padding:36px 24px;">
             <div class="unit-tag">${quizModeLabel} · 測驗完成</div>
@@ -3136,5 +3161,15 @@
       }
     });
   </script>
-</body>
+<script>
+function jumpGuide(){
+ const key=location.hash.slice(1).toUpperCase().match(/^SG([ABC]?\d+)$/)?.[1];
+ if(key && map27[key]){
+   const id=map27[key][0];
+   currentPart='ALL';openChapter(id);
+ }
+}
+window.addEventListener('hashchange',jumpGuide);
+jumpGuide();
+</script></body>
 </html>

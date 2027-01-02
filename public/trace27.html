@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>算法追蹤</title><style>body{background:#edf6f3;color:#163948;font:16px/1.65 system-ui;margin:0;padding:14px}select,button,input{font:inherit;padding:6px;border:1px solid #8cbab6;background:white;border-radius:8px;color:inherit;max-width:100%}button{background:#146659;color:white;cursor:pointer;padding:6px 13px}button:disabled{opacity:.44}span{display:inline-block;text-align:center;margin:3px;background:white;padding:8px 12px;border-radius:6px}span.hot{background:#ffda89}small{display:block;color:#477}#msg{min-height:55px}input{width:150px}</style>
+<b>逐步追蹤　</b><select id=mode aria-label="算法"></select><p>數列 <input aria-label="數列" id=seq value="4,2,3,1"> <button onclick="run()">重設</button></p><div id=board></div><p id=msg></p><button id=prev onclick="step(-1)">上一步</button> <button id=next onclick="step(1)">下一步</button> <b id=num></b><p><small>輸入 1 至 7 個整數，以逗號分隔。黃色表示本步操作位置。對分搜尋先升序排列，目標為 3。</small></p>
+<script>
+const labels=['累加與計數','對分搜尋','冒泡排序','選擇排序','插入排序','堆疊 LIFO','隊列 FIFO','線性搜尋','反轉陣列','合併排序','快速排序']
+mode.innerHTML=labels.map(x=>'<option>'+x+'</option>').join('')
+mode.selectedIndex=({128:1,129:3,C6:7,C8:5,C15:2,C11:8,C3:7,C18:4,C20:6})[location.hash.slice(1)]||0
+let frames=[],at=0
+function step(d){at+=d;const [a,m,h]=frames[at];board.innerHTML=a.map((x,i)=>'<span class="'+(h.includes(i)?'hot':'')+'"><small>['+i+']</small><b>'+x+'</b></span>').join('')||'空';msg.textContent=m;num.textContent=(at+1)+' / '+frames.length;prev.disabled=!at;next.disabled=at===frames.length-1}
+function run(){
+let a=seq.value.split(/[,，]/).map(x=>x.trim()),k=mode.selectedIndex
+if(a.length>7||a.some(x=>!/^[-+]?\d{1,5}$/.test(x))){msg.textContent='請輸入 1–7 個整數，每個最多五位。';prev.disabled=next.disabled=true;return}
+a=a.map(Number);frames=[];at=0
+const snap=(m,...h)=>frames.push([[...a],m,h]),swap=(i,j)=>{[a[i],a[j]]=[a[j],a[i]]}
+let n=a.length
+if(k===1)a.sort((x,y)=>x-y)
+snap(k===1?'已排序。先估計中點。':'先預測下一步，再核對。')
+if(k===0){let s=0;a.forEach((x,i)=>{s+=x;snap('已處理 '+(i+1)+' 個，總和 '+s+'，平均 '+(s/(i+1)).toFixed(2),i)})}
+if(k===1||k===7){let l=0,r=n-1;while(l<=r){let m=k===1?(l+r)>>1:l;if(a[m]===3){snap('找到 3，索引為 '+m,m);break}if(k===7||a[m]<3)l=m+1;else r=m-1;snap('檢查 '+a[m]+'。'+(l>r?'找不到 3':'下一範圍 '+l+' 至 '+r),m)}}
+if(k===2)for(let e=n-1;e>0;e--)for(let j=0;j<e;j++){let b=a[j]>a[j+1];if(b)swap(j,j+1);snap('第 '+(n-e)+' 輪，'+(b?'左大右小，已交換':'順序正確，不交換'),j,j+1)}
+if(k===3)for(let i=0;i<n-1;i++){let j=a.indexOf(Math.min(...a.slice(i)),i);swap(i,j);snap('未排部分最小值移至 '+i,i,j)}
+if(k===4)for(let i=1;i<n;i++){let j=i;while(j&&a[j-1]>a[j]){swap(j,j-1);j--}snap('把 '+a[j]+' 插到 '+j+'，前 '+(i+1)+' 項已排序',j)}
+if(k===5||k===6){let src=a;a=[];snap('起初為空');for(let x of src){a.push(x);snap('加入 '+x,a.length-1)}while(a.length){let v=k===5?a.pop():a.shift();snap((k===5?'從末端彈出 ':'從前端取出 ')+v+'，剩 '+a.length+' 項')}}
+if(k===8)for(let i=0;i<Math.floor(n/2);i++){swap(i,n-i-1);snap('兩端交換，向中心移動。',i,n-i-1)}
+function sort(l,r){if(l>=r)return
+if(k===9){let mid=(l+r)>>1;sort(l,mid);sort(mid+1,r);let x=a.slice(l,mid+1),y=a.slice(mid+1,r+1);for(let i=l;i<=r;i++)a[i]=!y.length||x.length&&x[0]<=y[0]?x.shift():y.shift();snap('比較兩段首項，合併 '+l+' 至 '+r,l,r)}
+else{let p=a[r],j=l;for(let i=l;i<r;i++)if(a[i]<p)swap(i,j++);swap(j,r);snap('樞紐 '+p+' 就位，左右兩段分別排序。',j);sort(l,j-1);sort(j+1,r)}}
+if(k>=9)sort(0,n-1);step(0)}
+mode.onchange=run;run()
+</script>
